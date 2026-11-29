@@ -173,6 +173,46 @@ def eval_plan_live(
     typer.echo(json.dumps({k: v for k, v in plan.items() if k != "items"}, indent=1))
 
 
+@app.command("live-run")
+def live_run(
+    plan_path: Path = typer.Option(REPO_ROOT / "evals" / "protocols" / "live_run_plan.json", "--plan"),
+    provider: str = typer.Option("claudecode", "--provider", help="claudecode (the subscription route) or anthropic"),
+    out_dir: Path = typer.Option(REPO_ROOT / "evals" / "reports", "--out-dir"),
+    stem: str = typer.Option("live-run-2026-11-29", "--stem"),
+    limit_items: int = typer.Option(None, "--limit-items", help="run only the first N plan items"),
+    max_calls: int = typer.Option(None, "--max-calls", help="a lower cap than the plan's max_calls"),
+    cli_json_schema: bool = typer.Option(True, "--cli-json-schema/--no-cli-json-schema",
+                                         help="pass the tool schema to claude -p as --json-schema too"),
+):
+    """Run the approved live plan: every item through plain, ontology and engine. Spends model calls,
+    never more than the plan's max_calls. Writes the report, the blinded judging packet and its key."""
+    from humour_engine.evaluation.live_run import run_plan, write_outputs
+    from humour_engine.models.providers import AnthropicProvider, ClaudeCodeProvider
+
+    plan = json.loads(plan_path.read_text())
+    max_out = int(plan["max_output_tokens"] / max(plan["max_calls"], 1)) or 1500
+    if provider == "claudecode":
+        if not ClaudeCodeProvider.available():
+            raise typer.BadParameter("claudecode needs CLAUDE_CODE_OAUTH_TOKEN set and the claude CLI on PATH")
+        prov = ClaudeCodeProvider(model=plan.get("model"), max_output_tokens=max_out, cli_json_schema=cli_json_schema)
+    elif provider == "anthropic":
+        if not AnthropicProvider.available():
+            raise typer.BadParameter("anthropic needs ANTHROPIC_API_KEY")
+        prov = AnthropicProvider(model=plan.get("model"))
+    else:
+        raise typer.BadParameter("provider must be claudecode or anthropic")
+
+    def progress(row, calls, cap):
+        typer.echo(f"{calls}/{cap} {row['system']:<8} {row['item'][:60]} {row['status']} {row['comic_reading']}", err=True)
+
+    report = run_plan(plan, prov, limit_items=limit_items, max_calls=max_calls, progress=progress,
+                      checkpoint=lambda r: write_outputs(r, out_dir, stem))
+    for p in write_outputs(report, out_dir, stem):
+        typer.echo(str(p))
+    typer.echo(json.dumps({"calls_made": report["calls_made"], "stopped": report["stopped"],
+                           "mechanical_signals": report["mechanical_signals"]}, indent=1))
+
+
 @profile_app.command("build")
 def profile_build(
     feedback: Path = typer.Option(..., help="JSON: {items:[FeedbackItem], pairs:[PairwisePreference]}"),

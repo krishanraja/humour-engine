@@ -277,9 +277,13 @@ Hierarchical minus single: +0.013, 95% CI [-0.015, 0.043], so no demonstrated ga
 `evals/reports/style-mk5-v1.md`. This classifier predicts one dataset's social-function labels and is not a
 comprehension measure.
 
-The next measured step is ready to run. `humour evaluate plan-live` prepares a bounded comparison of a plain
-prompt, the ontology prompt and the full engine on identical inputs: the diagnostic pack plus 20 iSarcasmEval
-sarcastic/rephrase pairs, at most 330 calls. It needs an API key and an approved spend.
+The next measured step is approved and ready to run. `humour evaluate plan-live` prepared a bounded comparison
+of a plain prompt, the ontology prompt and the full engine on identical inputs: the diagnostic pack plus 20
+iSarcasmEval sarcastic/rephrase pairs, at most 330 calls (`evals/protocols/live_run_plan.json`). Krish approved
+it on 2026-11-29, to run on his subscription, not an API key. The route is the `Live run` workflow
+(`.github/workflows/live-run.yml`, started by hand only): Claude Code on `CLAUDE_CODE_OAUTH_TOKEN` runs
+`humour live-run --provider claudecode`, which stops hard at the plan's 330 calls, and the reports come back as
+a pull request: every output and the mechanical signals, plus a blinded packet for human judging.
 
 ## 8. Running it
 
@@ -296,6 +300,10 @@ humour analyse -t "Excellent timing." -c "We finished moving every box an hour a
 ```
 
 ```bash
+humour live-run --provider claudecode               # the approved live run, on the subscription (CLAUDE_CODE_OAUTH_TOKEN and the claude CLI)
+```
+
+```bash
 humour analyse -t "Your line here" --live          # needs ANTHROPIC_API_KEY in the environment
 ```
 
@@ -308,12 +316,12 @@ python3 -m pytest -q
 ```
 
 Other commands: `humour compare`, `humour serve`, `humour mcp`, `humour schemas`, `humour sources audit`,
-`humour evaluate style`, `humour evaluate plan-live`, `humour profile build|evaluate`,
+`humour evaluate style`, `humour evaluate plan-live`, `humour live-run`, `humour profile build|evaluate`,
 `humour annotate export|agreement`. The full operator guide is `docs/operator_runbook.md`.
 
 | Mode | What runs | Semantic capability |
 |---|---|---|
-| `live` | Control Center's humour route (preferred) or the Anthropic API directly, forced structured output | comprehension, compare, counterfactual, profile fit |
+| `live` | Control Center's humour route (preferred for callers), Claude Code on the subscription (`claudecode`, the evaluation runs) or the Anthropic API directly | comprehension, compare, counterfactual, profile fit |
 | `fixture` | hand-authored responses for registered inputs only | same contracts, no inference |
 | `local_model` | TF-IDF + logistic regression on MaryKenneth labels | `styles` and `attribution` only |
 | `heuristic` | nothing semantic ran | none |

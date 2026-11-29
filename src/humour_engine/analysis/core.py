@@ -46,6 +46,7 @@ from humour_engine.models.providers import (
     ControlCenterProvider,
     FixtureProvider,
     Provider,
+    ProviderSchemaError,
     ProviderUnavailable,
 )
 from humour_engine.operations.budget import BudgetExceeded, BudgetLedger, estimate_tokens
@@ -235,12 +236,19 @@ def analyse(req: AnalysisRequest, deps: EngineDeps | None = None, ledger: Budget
                 versions.prompt = f"{PROMPT_VERSION}:{deps.prompt_variant}"
                 tool = candidate_tool_schema()
                 try:
-                    resp = _call(provider, ledger, system, user, tool)
+                    try:
+                        resp = _call(provider, ledger, system, user, tool)
+                    except ProviderSchemaError as se:
+                        # the provider checked the reply against the tool schema itself (claudecode)
+                        if ledger.remaining_calls() <= 0:
+                            raise
+                        repair = user + "\n\nYour previous output failed schema validation at: " + "; ".join(se.problems[:20])
+                        resp = _call(provider, ledger, system, repair, tool, retry=True)
                     payload, dropped = prune_unknown_keys(resp.payload)
                     try:
                         cand = Candidate.model_validate(payload)
                     except ValidationError as ve:
-                        if ledger.remaining_calls() <= 0:
+                        if ledger.remaining_calls() <= 0 or ledger.retries > 0:
                             raise ProviderUnavailable(
                                 "malformed_output", f"provider output failed schema validation: {ve.error_count()} errors"
                             ) from ve

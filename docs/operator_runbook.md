@@ -41,7 +41,30 @@ and create a new independent one before making another confirmatory claim.
 
 ## Enable live inference
 
-Preferred route, with no key held here: set `HUMOUR_ENGINE_CC_CALLER=<caller>` (a repository named in Control
+Subscription route, first for evaluation runs (Ruling, Krish, 2026-11-29: run on the subscription, not an API
+key): the `claudecode` provider runs `claude -p` with the engine's published system prompt, no tools and the
+tool's JSON schema, and validates the JSON reply against that schema itself. It needs `CLAUDE_CODE_OAUTH_TOKEN`
+in the environment and the `claude` CLI on PATH (`npm i -g @anthropic-ai/claude-code`). Each call runs in an
+empty temporary directory, so no repository's CLAUDE.md reaches the model.
+
+The approved bounded live run (`evals/protocols/live_run_plan.json`, 55 items by plain, ontology and engine,
+at most 330 calls) runs only from the `Live run` workflow, started by hand in GitHub Actions
+(`.github/workflows/live-run.yml`, input `cli_json_schema`, default true). It calls
+`humour live-run --provider claudecode --plan evals/protocols/live_run_plan.json`, which:
+
+- builds each request the way the plan was built and runs it through `analyse()` once per system, with one
+  repair on a schema failure and the second assessment off;
+- stops hard at the plan's `max_calls`, and after five Claude Code failures in a row (a usage limit or a lost
+  login) rather than spend calls on certain failures;
+- writes `evals/reports/live-run-2026-11-29.json` after every output (every output, raw payloads, and the
+  mechanical signals: rephrases read not_supported, valid-span rate, schema failure rate on the first call and
+  after repair, p50 and p95 latency), `live-run-2026-11-29-judging.md` (system names hidden behind A, B and C,
+  shuffled per item) and `live-run-2026-11-29-judging-key.json` (the key, opened only after judging);
+- uploads them as an artifact and opens a pull request with them.
+
+Locally, `humour live-run --limit-items 1` (three calls) checks the route before a full run.
+
+Control Center route, with no key held here: set `HUMOUR_ENGINE_CC_CALLER=<caller>` (a repository named in Control
 Center's `HUMOUR_CALLERS`) or `HUMOUR_ENGINE_CC_ENGINE=<slug>` (a registered growth engine), plus
 `HUMOUR_ENGINE_CC_BEARER` from the caller's own secret store, and allow the `controlcenter` provider. README
 section 4 has the details.
@@ -58,8 +81,10 @@ Direct route:
 
 | Variable | Effect |
 |---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | Krish's subscription token for the `claudecode` provider (a GitHub secret on this repository) |
+| `HUMOUR_ENGINE_CLAUDE_BIN` | path to the `claude` CLI when it is not on PATH |
 | `ANTHROPIC_API_KEY` | key for the direct Anthropic provider |
-| `HUMOUR_ENGINE_MODEL` | model id for the direct provider (default `claude-sonnet-5-5`) |
+| `HUMOUR_ENGINE_MODEL` | model id for the direct and `claudecode` providers (default `claude-sonnet-5-5`) |
 | `HUMOUR_ENGINE_CC_CALLER`, `HUMOUR_ENGINE_CC_ENGINE`, `HUMOUR_ENGINE_CC_BEARER`, `HUMOUR_ENGINE_CC_URL` | the Control Center provider's door, bearer and base address |
 | `HUMOUR_ENGINE_FIXTURE` | `1` turns on the fixture provider |
 | `HUMOUR_ENGINE_STYLE_MODEL` | path to the style model (default `artifacts/style_model.pkl`) |

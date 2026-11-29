@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from humour_engine import __version__
-from humour_engine.analysis.candidate import PROMPT_VERSION, Candidate, Critique
+from humour_engine.analysis.candidate import PROMPT_VERSION, Candidate, Critique, prune_unknown_keys
 from humour_engine.analysis.context import select_context
 from humour_engine.analysis.prompt import (
     CRITIC_SYSTEM,
@@ -236,8 +236,9 @@ def analyse(req: AnalysisRequest, deps: EngineDeps | None = None, ledger: Budget
                 tool = candidate_tool_schema()
                 try:
                     resp = _call(provider, ledger, system, user, tool)
+                    payload, dropped = prune_unknown_keys(resp.payload)
                     try:
-                        cand = Candidate.model_validate(resp.payload)
+                        cand = Candidate.model_validate(payload)
                     except ValidationError as ve:
                         if ledger.remaining_calls() <= 0:
                             raise ProviderUnavailable(
@@ -248,7 +249,12 @@ def analyse(req: AnalysisRequest, deps: EngineDeps | None = None, ledger: Budget
                         )
                         repair = user + "\n\nYour previous output failed schema validation at: " + problems
                         resp = _call(provider, ledger, system, repair, tool, retry=True)
-                        cand = Candidate.model_validate(resp.payload)
+                        payload, dropped = prune_unknown_keys(resp.payload)
+                        cand = Candidate.model_validate(payload)
+                    if dropped:
+                        limitations.append(
+                            "provider output carried unknown keys, dropped: " + ", ".join(dropped[:20])
+                        )
                     validated = validate_candidate(cand, req.all_segments(), req.context, tax, processed)
                     errors += validated.errors
                     if not validated.interpretations and cand.interpretations:

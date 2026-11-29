@@ -151,13 +151,20 @@ Install it as a dependency pinned to a commit:
 pip install "humour-engine @ git+https://github.com/krishanraja/humour-engine@<commit>"
 ```
 
-**Model calls without holding a key (growth engines).** Control Center already holds the Anthropic key and
-runs humour calls for any registered growth engine on that engine's existing Control Center bearer. Set two
-environment variables in the engine's runtime and allow the `controlcenter` provider:
+**Model calls without holding a key (growth engines and other callers).** Control Center already holds the
+Anthropic key and runs humour calls through two doors, each on the caller's existing Control Center bearer:
+
+| Door | Who | Environment |
+|---|---|---|
+| `POST /api/growth/engines/<slug>/humour` | a registered growth engine | `HUMOUR_ENGINE_CC_ENGINE=<slug>` |
+| `POST /api/humour/<caller>` | a repository that is no growth engine, named in Control Center's `HUMOUR_CALLERS` (content-engine first) | `HUMOUR_ENGINE_CC_CALLER=<caller>` |
+
+Set one of those and the bearer in the runtime, and allow the `controlcenter` provider. When both are set,
+the caller door wins:
 
 ```text
-HUMOUR_ENGINE_CC_ENGINE=growth-heartside      # the engine's slug
-HUMOUR_ENGINE_CC_BEARER=<the engine's existing Control Center bearer, from its own secret store>
+HUMOUR_ENGINE_CC_ENGINE=growth-heartside      # or HUMOUR_ENGINE_CC_CALLER=content-engine
+HUMOUR_ENGINE_CC_BEARER=<the caller's existing Control Center bearer, from its own secret store>
 ```
 
 ```python
@@ -165,8 +172,8 @@ HUMOUR_ENGINE_CC_BEARER=<the engine's existing Control Center bearer, from its o
 ```
 
 Control Center accepts only this package's published prompts (`schemas/prompt_hashes.json`), forces the
-structured-output tool, picks the model itself, meters each call as `humour-<engine>` and caps each engine at
-200 calls a day. Cloud sessions reach the same call through the gateway operation `anthropic.humour`, which
+structured-output tool, picks the model itself, meters each call as `humour-<engine>` or `humour-<caller>`
+and caps each at 200 calls a day. Cloud sessions reach the same call through the gateway operation `anthropic.humour`, which
 needs owner approval per call. Changing a prompt here means adding its new hash to Control Center's
 `HUMOUR_PROMPTS` in the same change. Details: control-center `docs/app/everywhere/humour.md`.
 
@@ -188,8 +195,8 @@ validate stored analyses against them.
 
 ## 5. Where your style engine plugs in
 
-This repository stops at understanding. Your engine owns everything about taste. There are three supported
-patterns, from loosest to tightest coupling:
+This repository stops at understanding. Your engine owns everything about taste. There are four supported
+patterns, the first three from loosest to tightest coupling:
 
 1. **Consume labels, keep rules at home.** Call `analyse`, read `comic_reading`, mechanisms, modes, target
    and context dependencies, then apply your own rules (for example "our brand avoids `aggressive`" or
@@ -200,6 +207,12 @@ patterns, from loosest to tightest coupling:
    `audience_assessment`, separate from the reading. It never changes whether a reading is supported.
 3. **Screen before you publish.** Use `compare` to check a draft against an edited version, or the same line
    under two contexts. Use `missing_context` to catch jokes that only work for people who were there.
+4. **Punch-up, not verdict.** When Krish has written two or three variants of his own line, run `compare` on
+   them and show him each one's mechanism, trigger words and required context side by side. Beside that,
+   the caller may keep a tally per venture of which mechanisms his approved lines used, read from
+   taste-engine. The tally lives in the caller, never here. This repository supplies only the readings and
+   the ontology: it never ranks the variants, writes a line or picks one. The tally and the choice belong
+   to the caller and to Krish.
 
 Rules for consumers:
 
@@ -214,6 +227,7 @@ Rules for consumers:
 | Guarantee | Enforced by |
 |---|---|
 | Requests and results are strict, versioned schemas; unknown fields are errors | `contracts/`, `schemas/` |
+| Keys a provider adds that the candidate schema does not name are dropped and named in `limitations`; every value the schema names is still validated in full | `analysis/candidate.py` |
 | No semantic verdict unless comprehension actually completed | result validator |
 | `complete` means every requested task completed; otherwise `partial`, `abstained`, `unsupported` or `failed`, with typed errors | result validator |
 | Every evidence span resolves exactly to the original text | `analysis/validate.py` |

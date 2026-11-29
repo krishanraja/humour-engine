@@ -26,6 +26,7 @@ AnalysisRequest (strict schema)
   -> retrieve cards (lexical; excludes the analysed item and any held-out blocklist)
   -> build prompt (one builder; material JSON-encoded inside <material>; system prompt fixed)
   -> BudgetLedger.reserve -> provider call -> settle actual usage
+  -> prune_unknown_keys: keys the schema does not name are dropped and named in limitations
   -> Candidate (strict) -> one repair call only if budget remains
   -> validate_candidate: exact spans, segment ids, ontology labels, modality guard, psychological-claim guard,
      intent provenance, context-claim provenance, reading consistency

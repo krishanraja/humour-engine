@@ -17,6 +17,11 @@ def _req():
     return make_request(provider_policy={"allowed_provider_ids": ["controlcenter"], "allow_external_inference": True})
 
 
+@pytest.fixture(autouse=True)
+def _no_caller_door(monkeypatch):
+    monkeypatch.delenv("HUMOUR_ENGINE_CC_CALLER", raising=False)
+
+
 def test_route_body_and_usage(monkeypatch):
     monkeypatch.setenv("HUMOUR_ENGINE_CC_ENGINE", "growth-heartside")
     seen = {}
@@ -42,6 +47,42 @@ def test_refusals_are_explicit(monkeypatch):
         res = analyse(_req(), EngineDeps(providers={"controlcenter": prov}))
         assert res.comic_reading is None
         assert res.task_results[0].errors[0].code.startswith("controlcenter_")
+
+
+def _ok(seen):
+    def transport(url, body):
+        seen.append(url)
+        return 200, {"ok": True, "payload": good_payload(), "usage": {"input_tokens": 10, "output_tokens": 5}}
+
+    return transport
+
+
+def test_caller_door_for_a_repository_that_is_no_engine(monkeypatch):
+    monkeypatch.delenv("HUMOUR_ENGINE_CC_ENGINE", raising=False)
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_CALLER", "content-engine")
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_BEARER", "test-bearer")
+    assert ControlCenterProvider.available()
+    seen = []
+    res = analyse(_req(), EngineDeps(providers={"controlcenter": ControlCenterProvider(transport=_ok(seen))}))
+    assert seen == ["https://controlcenter.krishraja.com/api/humour/content-engine"]
+    assert res.status.value == "complete"
+
+
+def test_engine_door_when_no_caller_is_set(monkeypatch):
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_ENGINE", "growth-heartside")
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_BEARER", "test-bearer")
+    assert ControlCenterProvider.available()
+    seen = []
+    analyse(_req(), EngineDeps(providers={"controlcenter": ControlCenterProvider(transport=_ok(seen))}))
+    assert seen == ["https://controlcenter.krishraja.com/api/growth/engines/growth-heartside/humour"]
+
+
+def test_caller_door_wins_when_both_are_set(monkeypatch):
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_ENGINE", "growth-heartside")
+    monkeypatch.setenv("HUMOUR_ENGINE_CC_CALLER", "content-engine")
+    seen = []
+    analyse(_req(), EngineDeps(providers={"controlcenter": ControlCenterProvider(transport=_ok(seen))}))
+    assert seen == ["https://controlcenter.krishraja.com/api/humour/content-engine"]
 
 
 def test_unconfigured_is_unavailable(monkeypatch):

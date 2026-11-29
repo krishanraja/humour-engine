@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import typing
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from humour_engine.contracts.base import Strict
 
@@ -78,3 +79,53 @@ class Critique(Strict):
     unsupported_assumptions: list[str] = Field(default_factory=list)
     missed_alternatives: list[str] = Field(default_factory=list)
     false_evidence: list[str] = Field(default_factory=list)
+
+
+def _model_in(annotation: Any) -> type[BaseModel] | None:
+    """The contract model an annotation holds directly or as one of its options (`X | None`), if any."""
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return annotation
+    if typing.get_origin(annotation) in (list, dict):
+        return None
+    return next((a for a in typing.get_args(annotation) if isinstance(a, type) and issubclass(a, BaseModel)), None)
+
+
+def _prune_value(value: Any, annotation: Any, path: str, dropped: list[str]) -> Any:
+    origin = typing.get_origin(annotation)
+    if origin is list and isinstance(value, list):
+        (item,) = typing.get_args(annotation) or (Any,)
+        return [_prune_value(v, item, f"{path}[{i}]", dropped) for i, v in enumerate(value)]
+    if origin is dict and isinstance(value, dict):
+        args = typing.get_args(annotation)
+        item = args[1] if len(args) == 2 else Any
+        return {k: _prune_value(v, item, f"{path}.{k}", dropped) for k, v in value.items()}
+    model = _model_in(annotation)
+    if model is not None and isinstance(value, dict):
+        return _prune(value, model, path, dropped)
+    return value
+
+
+def _prune(payload: dict, model: type[BaseModel], path: str, dropped: list[str]) -> dict:
+    fields = model.model_fields
+    out = {}
+    for key, value in payload.items():
+        where = f"{path}.{key}" if path else str(key)
+        if key in fields:
+            out[key] = _prune_value(value, fields[key].annotation, where, dropped)
+        else:
+            dropped.append(where)
+    return out
+
+
+def prune_unknown_keys(payload: Any, model: type[BaseModel] = Candidate) -> tuple[Any, list[str]]:
+    """The provider's output with only the keys `model` names, and the paths of the keys dropped.
+
+    The contracts forbid extra keys, so one stray key a model adds (an interpretation's `mechanism`) failed the
+    whole read as malformed output, and with a one-call budget there is no repair pass. Only keys the schema does
+    not name are dropped, recursing into nested models, lists and dicts; nothing is added, renamed or filled in,
+    and every value the schema does name is still validated in full.
+    """
+    if not isinstance(payload, dict):
+        return payload, []
+    dropped: list[str] = []
+    return _prune(payload, model, "", dropped), dropped

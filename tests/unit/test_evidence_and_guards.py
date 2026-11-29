@@ -115,3 +115,24 @@ def test_reported_attempt_without_declaration_is_downgraded(scripted):
     res = analyse(make_request(), deps)
     assert res.humour_attempt.status == "supported_inference"
     assert any(e.code == "attempt_not_reported" for e in res.errors)
+
+
+def test_stray_provider_keys_are_dropped_and_named(scripted):
+    pl = good_payload()
+    pl["interpretations"][0]["mechanism"] = "ambiguity"
+    pl["confidence"] = "high"
+    p, deps = scripted(pl)
+    res = analyse(make_request(budget={"max_model_calls": 1}), deps)
+    assert res.status.value == "complete" and len(p.calls) == 1
+    note = next(x for x in res.limitations if x.startswith("provider output carried unknown keys"))
+    assert "interpretations[0].mechanism" in note and "confidence" in note
+
+
+def test_pruning_leaves_named_values_to_validation(scripted):
+    pl = good_payload()
+    pl["interpretations"][0]["mechanism"] = "ambiguity"
+    pl["comic_reading"] = "hilarious"
+    p, deps = scripted(pl)
+    res = analyse(make_request(budget={"max_model_calls": 1}), deps)
+    assert res.status.value == "failed"
+    assert res.task_results[0].errors[0].code == "malformed_output"

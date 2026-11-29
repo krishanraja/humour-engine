@@ -1,0 +1,73 @@
+name: Live run
+
+# The bounded live run Krish approved on 2026-11-29 (evals/protocols/live_run_plan.json:
+# 55 items x plain, ontology and engine, at most 330 model calls). It runs Claude Code on his
+# subscription (CLAUDE_CODE_OAUTH_TOKEN), never an API key, and only when started by hand.
+# The reports come back as a pull request for his human judging.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cli_json_schema:
+        description: Also pass the tool schema to claude -p as --json-schema
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: live-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e '.[dev]'
+      - run: npm i -g @anthropic-ai/claude-code
+      - name: Run the plan
+        # cut short before the job limit so the partial report (written after every output) still ships
+        timeout-minutes: 320
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SCHEMA_FLAG: ${{ inputs.cli_json_schema && '--cli-json-schema' || '--no-cli-json-schema' }}
+        run: |
+          test -n "$CLAUDE_CODE_OAUTH_TOKEN" || { echo "CLAUDE_CODE_OAUTH_TOKEN is not set on this repository"; exit 1; }
+          claude --version
+          humour live-run --provider claudecode --plan evals/protocols/live_run_plan.json \
+            --out-dir evals/reports --stem live-run-2026-11-29 "$SCHEMA_FLAG"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-run-2026-11-29
+          path: evals/reports/live-run-2026-11-29*
+          if-no-files-found: warn
+      - name: Open a pull request with the reports
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="live-run/2026-11-29-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          ls evals/reports/live-run-2026-11-29.json >/dev/null 2>&1 || { echo "no report was written"; exit 1; }
+          git add evals/reports/live-run-2026-11-29*
+          git commit -m "eval: live run 2026-11-29 reports (run ${{ github.run_id }})" \
+            -m "The bounded live run Krish approved, on the subscription route. The judging packet is blinded; its key is in a separate file."
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Live run 2026-11-29: reports for human judging" \
+            --body "Reports from workflow run ${{ github.run_id }}: every output and the mechanical signals in \`evals/reports/live-run-2026-11-29.json\`, the blinded judging packet in \`live-run-2026-11-29-judging.md\`, and its key in \`live-run-2026-11-29-judging-key.json\` (open only after judging)."

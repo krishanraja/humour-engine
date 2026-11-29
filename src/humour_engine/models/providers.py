@@ -330,3 +330,175 @@ class ControlCenterProvider:
             meta={"model": data.get("model"), "prompt": data.get("prompt"), "cost_usd": data.get("cost_usd"),
                   "cap": data.get("cap"), "used": data.get("used")},
         )
+
+
+class ProviderSchemaError(ProviderUnavailable):
+    """The provider answered, but not with JSON matching the tool schema. Carries the problems so the
+    caller can make its one repair attempt."""
+
+    def __init__(self, message: str, problems: list[str], raw_text: str | None = None):
+        super().__init__("provider_schema_invalid", message, retryable=True)
+        self.problems = problems
+        self.raw_text = raw_text
+
+
+def _json_object_in(text: str):
+    """The JSON object in a model's reply: the whole text, or the text inside a code fence, or the span
+    from the first '{' to the last '}'. Raises ValueError when none parses."""
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        t = t.rsplit("```", 1)[0]
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        pass
+    a, b = t.find("{"), t.rfind("}")
+    if a == -1 or b <= a:
+        raise ValueError("no JSON object in the reply")
+    return json.loads(t[a : b + 1])
+
+
+def schema_problems(payload, schema: dict) -> list[str]:
+    """Where `payload` breaks `schema`. Unknown keys are left to the engine, which drops them
+    (candidate.prune_unknown_keys), so additionalProperties errors are not counted here."""
+    import jsonschema
+
+    if not isinstance(payload, dict):
+        return ["the reply is not a JSON object"]
+    validator = jsonschema.Draft202012Validator(schema)
+    out = []
+    for e in validator.iter_errors(payload):
+        if e.validator == "additionalProperties":
+            continue
+        where = ".".join(str(x) for x in e.absolute_path) or "(root)"
+        out.append(f"{where}: {e.message}"[:300])
+    return out
+
+
+class ClaudeCodeProvider:
+    """Real inference through the Claude Code CLI on Krish's subscription (CLAUDE_CODE_OAUTH_TOKEN),
+    never an API key. Each call is one non-interactive `claude -p` run with the engine's system prompt,
+    no tools, and the tool's JSON schema; the reply is the tool input as JSON, validated here.
+
+    The run is in an empty working directory so no repository's CLAUDE.md reaches the model. Token
+    counts come from the CLI's JSON usage where present. Pricing is unknown: the subscription is not
+    metered per token here.
+    """
+
+    TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
+    BIN_ENV = "HUMOUR_ENGINE_CLAUDE_BIN"
+
+    def __init__(
+        self,
+        model: str | None = None,
+        timeout_s: float = 300.0,
+        max_output_tokens: int = 1500,
+        cli_json_schema: bool = True,
+        runner=None,
+    ):
+        model = model or os.environ.get("HUMOUR_ENGINE_MODEL", "claude-sonnet-5-5")
+        self.caps = ProviderCapabilities(
+            provider_id="claudecode",
+            model=model,
+            mode=AnalysisMode.live,
+            modalities=("text", "transcript"),
+            structured_output="JSON reply validated against the tool schema (claude -p)",
+            max_context_tokens=200_000,
+            max_output_tokens=max_output_tokens,
+            timeout_s=timeout_s,
+            max_retries=0,
+            remote=True,
+            retention_note="input is sent to Anthropic through Claude Code on the subscription; retention follows the account's policy",
+        )
+        self.cli_json_schema = cli_json_schema
+        self._run = runner or self._subprocess
+
+    @classmethod
+    def binary(cls) -> str | None:
+        import shutil
+
+        return os.environ.get(cls.BIN_ENV) or shutil.which("claude")
+
+    @classmethod
+    def available(cls) -> bool:
+        return bool(os.environ.get(cls.TOKEN_ENV)) and cls.binary() is not None
+
+    def command(self, system: str, tool: dict) -> list[str]:
+        cmd = [
+            self.binary() or "claude", "-p",
+            "--model", self.caps.model,
+            "--output-format", "json",
+            "--system-prompt", system,
+            "--tools", "",
+            "--strict-mcp-config",
+            "--no-session-persistence",
+        ]
+        if self.cli_json_schema:
+            cmd += ["--json-schema", json.dumps(tool["input_schema"], ensure_ascii=False)]
+        return cmd
+
+    @staticmethod
+    def prompt(user: str, tool: dict) -> str:
+        return (
+            user
+            + f"\n\nNo tools are available in this session. Reply with only the JSON object that would be the "
+            f"input of the {tool['name']} tool: no prose, no code fence. It must match this JSON schema:\n"
+            + json.dumps(tool["input_schema"], ensure_ascii=False)
+        )
+
+    def _subprocess(self, cmd: list[str], stdin: str) -> tuple[int, str, str]:
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="humour-cc-") as cwd:
+            try:
+                p = subprocess.run(cmd, input=stdin, capture_output=True, text=True, cwd=cwd,
+                                   timeout=self.caps.timeout_s, check=False)
+            except subprocess.TimeoutExpired as e:
+                raise ProviderTimeout("claude -p timed out; the call may still have counted against the plan") from e
+            except OSError as e:
+                raise ProviderUnavailable("provider_unconfigured", f"could not start claude: {e.strerror}") from e
+        return p.returncode, p.stdout, p.stderr
+
+    def interpret(self, system: str, user: str, tool: dict, max_output_tokens: int) -> ProviderResponse:
+        if not os.environ.get(self.TOKEN_ENV):
+            raise ProviderUnavailable("provider_unconfigured", f"{self.TOKEN_ENV} is not set")
+        t0 = time.monotonic()
+        code, out, err = self._run(self.command(system, tool), self.prompt(user, tool))
+        latency = int((time.monotonic() - t0) * 1000)
+        try:
+            data = json.loads(out) if out.strip() else {}
+        except json.JSONDecodeError:
+            data = {}
+        if code != 0 or not isinstance(data, dict) or not data or data.get("is_error"):
+            detail = (data.get("subtype") if isinstance(data, dict) else None) or (err or "").strip()[-200:] or f"exit {code}"
+            raise ProviderUnavailable("provider_cli_error", f"claude -p failed: {detail}", retryable=True)
+        usage = data.get("usage") or {}
+        raw = data.get("result") if isinstance(data.get("result"), str) else None
+        if isinstance(data.get("structured_output"), dict):
+            payload = data["structured_output"]
+        else:
+            try:
+                payload = _json_object_in(raw or "")
+            except (ValueError, json.JSONDecodeError) as e:
+                raise ProviderSchemaError("the reply was not a JSON object", [str(e)], raw) from e
+        problems = schema_problems(payload, tool["input_schema"])
+        if problems:
+            raise ProviderSchemaError(f"the reply broke the tool schema in {len(problems)} places", problems, raw)
+        return ProviderResponse(
+            payload=payload,
+            input_tokens=_cli_input_tokens(usage),
+            output_tokens=usage.get("output_tokens"),
+            raw_text=raw,
+            meta={"latency_ms": latency, "duration_api_ms": data.get("duration_api_ms"),
+                  "num_turns": data.get("num_turns"), "session_id": data.get("session_id")},
+        )
+
+
+def _cli_input_tokens(usage: dict) -> int | None:
+    """Every input token the CLI reports, cache reads and writes included; None when it reports none."""
+    parts = [usage.get(k) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")]
+    if all(v is None for v in parts):
+        return None
+    return sum(v for v in parts if isinstance(v, int))

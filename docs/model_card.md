@@ -9,6 +9,10 @@
 - **Controls:** off unless the request allowlists `anthropic` and sets `allow_external_inference`. Every call
   (initial, repair, critic) reserves budget first. Pricing is unknown in the repo, so a strict dollar cap stops
   before charging.
+- **Control Center route:** `ControlCenterProvider` sends the same prompt and tool schema to Control
+  Center's humour route (the caller door `/api/humour/<caller>` or the growth-engine door), which holds the
+  key, accepts only the hashes in `schemas/prompt_hashes.json` and picks the model itself. Also tested
+  offline only.
 - **Prompt:** `analysis/prompt.py`, version `comprehension-v1`. Baselines `plain` and `ontology` exist for ablation.
 
 ## Style classifier (local_model)

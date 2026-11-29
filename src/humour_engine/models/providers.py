@@ -242,13 +242,17 @@ class ControlCenterProvider:
     docs/app/everywhere/humour.md):
       - a growth engine posts to /api/growth/engines/<slug>/humour on its own bearer
         (env HUMOUR_ENGINE_CC_ENGINE and HUMOUR_ENGINE_CC_BEARER);
-      - nothing else here: cloud sessions use the gateway operation anthropic.humour
-        through the Control Center connector, which needs owner approval per call.
+      - a repository that is no growth engine (Control Center's HUMOUR_CALLERS, content-engine
+        first) posts to /api/humour/<caller> on its own bearer (env HUMOUR_ENGINE_CC_CALLER and
+        HUMOUR_ENGINE_CC_BEARER). When both are set, the caller door wins.
+    Cloud sessions use neither: they call the gateway operation anthropic.humour through the
+    Control Center connector, which needs owner approval per call.
     Control Center accepts only this package's published prompts (schemas/prompt_hashes.json).
     """
 
     BASE_ENV = "HUMOUR_ENGINE_CC_URL"
     ENGINE_ENV = "HUMOUR_ENGINE_CC_ENGINE"
+    CALLER_ENV = "HUMOUR_ENGINE_CC_CALLER"
     BEARER_ENV = "HUMOUR_ENGINE_CC_BEARER"
     DEFAULT_BASE = "https://controlcenter.krishraja.com"
 
@@ -264,13 +268,25 @@ class ControlCenterProvider:
             timeout_s=timeout_s,
             max_retries=0,
             remote=True,
-            retention_note="input goes to Control Center, which calls the Anthropic API; metered as humour-<engine>",
+            retention_note="input goes to Control Center, which calls the Anthropic API; metered as humour-<engine> or humour-<caller>",
         )
         self._transport = transport or self._http
 
     @classmethod
     def available(cls) -> bool:
-        return bool(os.environ.get(cls.ENGINE_ENV) and os.environ.get(cls.BEARER_ENV))
+        door = os.environ.get(cls.CALLER_ENV) or os.environ.get(cls.ENGINE_ENV)
+        return bool(door and os.environ.get(cls.BEARER_ENV))
+
+    @classmethod
+    def path(cls) -> str:
+        """The Control Center route this process posts to: the caller door, else the growth-engine door."""
+        caller = os.environ.get(cls.CALLER_ENV)
+        if caller:
+            return f"/api/humour/{caller}"
+        engine = os.environ.get(cls.ENGINE_ENV)
+        if engine:
+            return f"/api/growth/engines/{engine}/humour"
+        raise ProviderUnavailable("provider_unconfigured", f"set {cls.CALLER_ENV} or {cls.ENGINE_ENV}")
 
     def _http(self, url: str, body: dict) -> tuple[int, dict]:
         bearer = os.environ.get(self.BEARER_ENV)
@@ -296,14 +312,12 @@ class ControlCenterProvider:
             raise ProviderUnavailable("provider_unreachable", "Control Center unreachable", retryable=True) from e
 
     def interpret(self, system: str, user: str, tool: dict, max_output_tokens: int) -> ProviderResponse:
-        engine = os.environ.get(self.ENGINE_ENV)
-        if not engine:
-            raise ProviderUnavailable("provider_unconfigured", f"{self.ENGINE_ENV} is not set")
+        path = self.path()
         base = os.environ.get(self.BASE_ENV, self.DEFAULT_BASE).rstrip("/")
         if not base.startswith("https://"):
             raise ProviderUnavailable("provider_unconfigured", "Control Center URL must be https")
         body = {"system": system, "user": user, "tool": tool, "max_output_tokens": min(max_output_tokens, 4000)}
-        status, data = self._transport(f"{base}/api/growth/engines/{engine}/humour", body)
+        status, data = self._transport(f"{base}{path}", body)
         if status != 200 or not data.get("ok"):
             code = str(data.get("error") or f"http_{status}")
             raise ProviderUnavailable(f"controlcenter_{code}"[:80], f"Control Center refused or failed: {code}",

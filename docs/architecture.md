@@ -26,6 +26,7 @@ AnalysisRequest (strict schema)
   -> retrieve cards (lexical; excludes the analysed item and any held-out blocklist)
   -> build prompt (one builder; material JSON-encoded inside <material>; system prompt fixed)
   -> BudgetLedger.reserve -> provider call -> settle actual usage
+  -> prune_unknown_keys: keys the schema does not name are dropped and named in limitations
   -> Candidate (strict) -> one repair call only if budget remains
   -> validate_candidate: exact spans, segment ids, ontology labels, modality guard, psychological-claim guard,
      intent provenance, context-claim provenance, reading consistency
@@ -43,7 +44,7 @@ AnalysisRequest (strict schema)
 | taxonomy | ontology axes, pattern cards, crosswalks, release validation |
 | corpus | registry-gated importers, canonical identity, grouping, sealed split manifests |
 | analysis | context selection, prompt, candidate schema, validation, core, compare, render, retrieval |
-| models | provider adapters (fixture, Anthropic), style classifiers |
+| models | provider adapters (fixture, Anthropic, Control Center), style classifiers |
 | attribution | LIME-style word-removal attribution over the full style-model path |
 | profiles | build candidate from explicit feedback, assess fit, evaluate on withheld feedback, store |
 | evaluation | diagnostics, metrics, style experiment, annotation tooling, live-run plan, reports |

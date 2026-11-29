@@ -25,7 +25,7 @@ coverage-error are also reported, with full denominators.
 2. **Systems:** `plain`, `ontology` and `engine` on identical inputs and output budgets
    (`humour evaluate plan-live`). An ablation drops retrieval or the second assessment.
 3. **Scoring:** essential-element coverage, unsupported-claim rate and contradiction rate, plus blinded
-   pairwise judgements (`evaluation/annotation.pairwise_packet`) with randomised A/B order and hidden identity.
+   pairwise judgements (`pairwise_packet` in `evaluation/annotation.py`) with randomised A/B order and hidden identity.
    The implementer must not be the sole judge.
 4. **Denominators:** for every system, eligible = answered + abstained + unsupported + failed + excluded.
    Timeouts and malformed outputs are never dropped. Quality is compared at matched coverage.

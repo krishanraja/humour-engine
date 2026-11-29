@@ -27,5 +27,5 @@ no such claims. Overlap checks show 0 texts and 0 families crossing partitions.
 ## Retention
 
 Raw corpora are not committed. Loaders read pinned checkouts verified by sha256. Removals go in
-`registry.yaml` under `excluded_records` and are filtered by every importer, so a removed item cannot return
+`sources/registry.yaml` under `excluded_records` and are filtered by every importer, so a removed item cannot return
 through a rebuilt split, retrieval set or export. Removal mechanics are tested on synthetic fixtures only.

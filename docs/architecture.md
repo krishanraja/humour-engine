@@ -44,7 +44,7 @@ AnalysisRequest (strict schema)
 | taxonomy | ontology axes, pattern cards, crosswalks, release validation |
 | corpus | registry-gated importers, canonical identity, grouping, sealed split manifests |
 | analysis | context selection, prompt, candidate schema, validation, core, compare, render, retrieval |
-| models | provider adapters (fixture, Anthropic), style classifiers |
+| models | provider adapters (fixture, Anthropic, Control Center), style classifiers |
 | attribution | LIME-style word-removal attribution over the full style-model path |
 | profiles | build candidate from explicit feedback, assess fit, evaluate on withheld feedback, store |
 | evaluation | diagnostics, metrics, style experiment, annotation tooling, live-run plan, reports |

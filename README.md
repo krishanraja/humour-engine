@@ -21,6 +21,12 @@ keeps its own taste.
 
 Krish's personal humour preferences stay in `krishanraja/ai-harness`. They are not built in here.
 
+**Its place in Krish's second brain.** humour-engine is one of the consultants the brain calls in, beside
+strategist, divergence-engine and internal-auditor. It says whether a stranger gets the joke, by which
+mechanism, on which exact words and needing what context, and never decides what is funny for him: it tells
+him why a line lands, so he has a lever to pull. Of his three jobs it serves sparking him into life, by
+sparring with his own lines before anyone else sees them.
+
 ---
 
 ## Contents
@@ -246,7 +252,7 @@ minor version and breaking changes bump the major version.
 
 ```text
 local implementation:           complete (text and conversation)
-offline contract checks:        pass (121 tests; 15/15 fixture diagnostics)
+offline contract checks:        pass (128 tests, 1 skipped; 15/15 fixture diagnostics)
 real inference:                 not_run (Anthropic and Control Center adapters built and tested offline)
 dataset reuse:                  S01, S02, S06 active; S03 dormant; S04, S05 reference only
 classifier reproduction:        independent re-implementation measured; not a reproduction of the papers
@@ -322,11 +328,14 @@ Other commands: `humour compare`, `humour serve`, `humour mcp`, `humour schemas`
 | `src/humour_engine/models/` | provider adapters and the style classifiers |
 | `src/humour_engine/{corpus,evaluation,profiles,attribution,operations,interfaces}/` | data integrity, measurement, taste profiles, LIME, budgets/runs/registry, CLI/HTTP/MCP |
 | `src/humour_engine/knowledge/` | ontology, pattern cards, crosswalks: **the definition itself** |
+| `src/humour_engine/taxonomy/` | loads the knowledge files and runs release validation |
 | `schemas/` | generated JSON Schemas and `ontology.json` |
 | `sources/` | provenance registry and source audit |
 | `data/fixtures/` | diagnostic cases (synthetic, unreviewed) |
 | `evals/` | protocols, sealed split manifest, rubrics, reports, test ledger |
-| `docs/` | architecture, data card, model card, evaluation protocol, runbook, limitations |
+| `docs/` | architecture, data card, model card, evaluation protocol, runbook, limitations, North Star, dated history |
+| `NOW.md`, `now-notes/` | where the repository stands; closeout notes the fold writes into `NOW.md` on main |
+| `.github/` | CI (ruff and pytest, offline), auto-merge, the closeout fold, the weekly branch sweep |
 
 ## 10. Changing the definition
 

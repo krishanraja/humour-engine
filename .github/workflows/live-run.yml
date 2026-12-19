@@ -27,6 +27,15 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+      - name: Refuse a second run of the approved plan
+        # Krish approved one run of this plan. It ran on 2026-11-29 (workflow run 46311367640, 165 calls)
+        # and its reports reached main in pull request 7. Another start would spend the calls again
+        # without his approval (AGENTS.md rule 4); a new run needs a new plan, stem and approval.
+        run: |
+          if [ -e evals/reports/live-run-2026-11-29.json ]; then
+            echo "::error::The approved live run already ran; its reports are on main (evals/reports/live-run-2026-11-29.json). A new run needs Krish's approval and a new plan and stem."
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -68,6 +77,9 @@ jobs:
           git commit -m "eval: live run 2026-11-29 reports (run ${{ github.run_id }})" \
             -m "The bounded live run Krish approved, on the subscription route. The judging packet is blinded; its key is in a separate file."
           git push origin "$branch"
+          # GitHub Actions may not be allowed to open pull requests on this repository (it was not on
+          # 2026-11-29); then name the pushed branch so a person can open the pull request by hand.
+          trap '[ $? -eq 0 ] || echo "::error::The reports are on branch $branch but no pull request was opened. Open it by hand: ${{ github.server_url }}/${{ github.repository }}/compare/main...$branch"' EXIT
           gh pr create --base main --head "$branch" \
             --title "Live run 2026-11-29: reports for human judging" \
             --body "Reports from workflow run ${{ github.run_id }}: every output and the mechanical signals in \`evals/reports/live-run-2026-11-29.json\`, the blinded judging packet in \`live-run-2026-11-29-judging.md\`, and its key in \`live-run-2026-11-29-judging-key.json\` (open only after judging)."

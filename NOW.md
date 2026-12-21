@@ -45,7 +45,8 @@ It is for the fleet's content and growth engines and Krish's own sessions, not a
 - North Star check (2026-12-21): recalibration proposed. The metric names the sealed family-grouped set, but its source is the live run, whose 55 items are a different set; the ambition can stay if Krish names the live run's items as the set, or a sealed set is registered and run.
 - Waiting on Krish, as soon as the rebuilt packet is on main: judge it blind, and open the key only afterwards. This gives the first reading. The [evaluation protocol](docs/evaluation_protocol.md) also asks for a judge who did not build the engine.
 - Open, a content-engine session: move the pin in `requirements-humour-engine.txt` past `3ef39c8`. It still points at 17 November, before the engine dropped stray keys itself. Clears when that change merges, and content-engine can then remove its own copy of the fix.
-- Waiting on Krish: add the repository secret the docs steward needs, if it is not the one already here, so its nightly job can be installed (issue 15). Until then, a session that changes this repository keeps these documents current.
+- Open, any session: install the docs steward's nightly job (issue 15) by copying ai-harness `docs/steward/caller-workflow.yml` to `.github/workflows/docs-steward.yml`. The one secret it reads was already set here on 29 November, when the live run used it. Clears when the first nightly run passes. Until then, a session that changes this repository keeps these documents current.
+- Open, any session: content-engine's `NOW.md` reported in December that this engine refuses most of its reads, and on 21 December named Control Center's daily cap as what holds its shorts. Which is true is unverified here. Clears when a session counts content-engine's refusals by error code and fixes the most common one.
 - Hold: do not start the `Live run` workflow again. A new run needs Krish's approval, a new plan and a new file name.
 
 ## Read next

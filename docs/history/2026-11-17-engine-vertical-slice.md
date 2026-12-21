@@ -1,5 +1,9 @@
 # 2026-11-17 humour engine vertical slice
 
+> **Historical.** Marked 2026-12-21. Not current guidance.
+> Replaced by: `NOW.md`
+> Reason: written before the live run, the North Star and the subscription route.
+
 Status: Local engine built on `claude/hopeful-cannon-cvibw1`. It includes contracts, ontology, pattern cards, the
 registry, analysis core, compare, CLI/HTTP/MCP, the style classifier (measured), attribution, profiles,
 annotation tooling, consumer API (`humour_engine.concept`, JSON Schemas) and 117 passing tests.

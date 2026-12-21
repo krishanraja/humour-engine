@@ -4,15 +4,18 @@
 
 - **Adapter:** `AnthropicProvider` with Messages API forced tool use against the `Candidate` JSON schema.
   Model id defaults to `claude-sonnet-5-5`, overridable with `HUMOUR_ENGINE_MODEL`.
-- **Status:** built and tested offline with an injected transport. **Not exercised against the real API**,
-  because no key is present in this environment. Comprehension quality is unmeasured.
+- **Status:** built and tested offline with an injected transport. **Not exercised against the real API** from this
+  repository. Comprehension quality is unmeasured on every route.
+- **Claude Code route:** `ClaudeCodeProvider` (`claudecode`) runs `claude -p` on the subscription and validates the
+  reply locally. It produced the live run of 2026-11-29: 165 calls, no schema failure, every cited span valid, 13
+  outputs refused by the validators (`evals/reports/live-run-2026-11-29.json`). Nobody has judged the readings yet.
 - **Controls:** off unless the request allowlists `anthropic` and sets `allow_external_inference`. Every call
   (initial, repair, critic) reserves budget first. Pricing is unknown in the repo, so a strict dollar cap stops
   before charging.
 - **Control Center route:** `ControlCenterProvider` sends the same prompt and tool schema to Control
   Center's humour route (the caller door `/api/humour/<caller>` or the growth-engine door), which holds the
-  key, accepts only the hashes in `schemas/prompt_hashes.json` and picks the model itself. Also tested
-  offline only.
+  key, accepts only the hashes in `schemas/prompt_hashes.json` and picks the model itself. This
+  repository tests it offline; the live calls are made by its callers.
 - **Prompt:** `analysis/prompt.py`, version `comprehension-v1`. Baselines `plain` and `ontology` exist for ablation.
 
 ## Style classifier (local_model)

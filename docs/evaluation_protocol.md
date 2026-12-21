@@ -17,7 +17,10 @@ calibration, test opened once and logged in a test ledger. Primary metric is mac
 single is compared with a paired bootstrap 95% CI over independent texts. Per-class P/R/F1, Brier, ECE and
 coverage-error are also reported, with full denominators.
 
-## 3. Comprehension (pending: needs live inference and human judges)
+## 3. Comprehension (pending: needs human judges)
+
+The bounded live run (`evals/protocols/live_run_plan.json`) finished on 2026-11-29 and is not judged. It is a first
+comparison on 55 items, not the pilot or the sealed test below. [NOW.md](../NOW.md) holds the next step.
 
 1. **Pilot:** 120 distinct item families with 3 independent annotators each, using
    `evals/protocols/annotation_guide.md` and `humour annotate export` (Label Studio). Essential elements are

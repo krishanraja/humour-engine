@@ -21,6 +21,8 @@ keeps its own taste.
 
 Krish's personal humour preferences stay in `krishanraja/ai-harness`. They are not built in here.
 
+**What it has to prove: that a person agrees with its reasons more often than with a plain prompt's.** Until that is judged, treat its readings as unproven. [docs/NORTH_STAR.md](docs/NORTH_STAR.md) sets the number, and [NOW.md](NOW.md) names the next step to measure it.
+
 **Its place in Krish's second brain.** humour-engine is one of the consultants the brain calls in, beside
 strategist, divergence-engine and internal-auditor. It says whether a stranger gets the joke, by which
 mechanism, on which exact words and needing what context, and never decides what is funny for him: it tells
@@ -252,16 +254,16 @@ minor version and breaking changes bump the major version.
 
 ```text
 local implementation:           complete (text and conversation)
-offline contract checks:        pass (128 tests, 1 skipped; 15/15 fixture diagnostics)
-real inference:                 not_run (Anthropic and Control Center adapters built and tested offline)
+offline contract checks:        pass (141 tests, 1 skipped; 15/15 fixture diagnostics)
+real inference:                 ran once for evaluation, 2026-11-29 (Claude Code route; 165 calls, 13 outputs refused)
 dataset reuse:                  S01, S02, S06 active; S03 dormant; S04, S05 reference only
 classifier reproduction:        independent re-implementation measured; not a reproduction of the papers
-human comprehension evaluation: pending (guide, Label Studio config, blinded pairwise tooling shipped)
+human comprehension evaluation: pending (the live run is saved; nobody has judged it)
 personalisation:                candidate_only
 multimodal capability:          text and transcript-as-text only; image/audio/video return unsupported
 ```
 
-Until the live run and the human pilot happen, this is **a working integration layer with unverified
+Until a person has judged the live run, this is **a working integration layer with unverified
 comprehension performance**. Build on the contracts and the ontology now. Treat semantic quality as unproven.
 
 The one measured component is a local classifier for the MaryKenneth five-class humour styles, evaluated once
@@ -277,13 +279,12 @@ Hierarchical minus single: +0.013, 95% CI [-0.015, 0.043], so no demonstrated ga
 `evals/reports/style-mk5-v1.md`. This classifier predicts one dataset's social-function labels and is not a
 comprehension measure.
 
-The next measured step is approved and ready to run. `humour evaluate plan-live` prepared a bounded comparison
-of a plain prompt, the ontology prompt and the full engine on identical inputs: the diagnostic pack plus 20
-iSarcasmEval sarcastic/rephrase pairs, at most 330 calls (`evals/protocols/live_run_plan.json`). Krish approved
-it on 2026-11-29, to run on his subscription, not an API key. The route is the `Live run` workflow
-(`.github/workflows/live-run.yml`, started by hand only): Claude Code on `CLAUDE_CODE_OAUTH_TOKEN` runs
-`humour live-run --provider claudecode`, which stops hard at the plan's 330 calls, and the reports come back as
-a pull request: every output and the mechanical signals, plus a blinded packet for human judging.
+The first comprehension measure needs a person, not more model calls. The bounded live run Krish approved ran on
+2026-11-29 on their subscription: a plain prompt, the ontology prompt and the full engine on identical inputs, the
+diagnostic pack plus 20 iSarcasmEval sarcastic/rephrase pairs (`evals/protocols/live_run_plan.json`). Every output
+and the mechanical signals are in `evals/reports/live-run-2026-11-29.json`. If you will judge the packet, read that
+file and the key only afterwards. The `Live run` workflow refuses to start again while the report is on main.
+What the packet still needs before judging is in [NOW.md](NOW.md).
 
 ## 8. Running it
 
@@ -300,7 +301,7 @@ humour analyse -t "Excellent timing." -c "We finished moving every box an hour a
 ```
 
 ```bash
-humour live-run --provider claudecode               # the approved live run, on the subscription (CLAUDE_CODE_OAUTH_TOKEN and the claude CLI)
+humour live-run --provider claudecode               # an approved live run only: the 29 November one is done; a new one needs a new plan and Krish's yes
 ```
 
 ```bash

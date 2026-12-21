@@ -1,34 +1,62 @@
 ---
-as_of: 2026-12-19
+repo: krishanraja/humour-engine
+product: humour-engine (the fleet's one definition of humour)
+as_of: 2026-12-21
+head: abbf5b0
+lifecycle: building
+production_url: none
+state_doc: README.md
+history_log: docs/history/LOG.md
+truth_files: [docs/NORTH_STAR.md]
+authority_order: [AGENTS.md, docs/NORTH_STAR.md, README.md, docs/operator_runbook.md, docs/evaluation_protocol.md]
+steward: https://github.com/krishanraja/ai-harness/blob/main/docs/steward/RUNBOOK.md
 ---
 
-# NOW: humour-engine
+# humour-engine: where it is right now
 
-**What it is.** The fleet's one definition of humour: ontology, pattern cards, prompts and validators, and an engine that reads text or a conversation into readings, mechanisms, evidence, context and uncertainty.
+## What it is
 
-## Where it is right now
+The fleet's one definition of humour: ontology, pattern cards, prompts and validators, and an engine that reads text or a conversation into readings, mechanisms, evidence, context and uncertainty.
 
-<!-- north-star-state {"week_of":"2026-11-23","week_target":null,"current":null,"current_as_of":null,"current_source":"evals/ human evaluation of the bounded live run","urgency":null,"urgency_reason":"not measured yet: the bounded live run and its human evaluation have not run"} --> **North Star number: not measured yet.** Human-judged mechanism accuracy on the sealed set, at least 10 points above the plain-prompt baseline by 22 February 2027 (set by Krish, 2026-11-24).
+## Who it is for and why it matters for Mindmake
 
-- The approved bounded live run did run, on 2026-11-29 (workflow run 46311367640): 165 calls against a cap of 330, no early stop, 13 outputs failed validation (plain 2, ontology 6, engine 5, all no_valid_interpretation or interpretation_rejected, none a schema failure). Its report, blinded judging packet and key reached main in pull request 7, opened by hand because GitHub Actions may not open pull requests here. Nobody has judged it yet, so the North Star number is still unmeasured. The Live run workflow now refuses to start again while that report is on main, so a stray start cannot spend the calls twice. (2026-12-19)
-- The approved bounded live run (55 items by plain, ontology and engine, at most 330 calls) has a subscription route: the `claudecode` provider runs `claude -p` on CLAUDE_CODE_OAUTH_TOKEN, `humour live-run` executes the plan with a hard stop at max_calls, and the hand-started `Live run` workflow ships the report, the blinded judging packet and its key as a pull request. Nothing has run yet; no published prompt changed. (2026-11-29)
-- humour-engine joined the fleet on 2026-11-24: AGENTS.md with a north-star block and the Krish canon block (ai-harness render.mjs, v2026.11.24.5), CLAUDE.md, CI (ruff and pytest, offline, no secret), auto-merge on green CI, the closeout fold and the weekly branch sweep (byte for byte from ai-harness). Krish set the North Star that day: human-judged mechanism accuracy on the sealed set, at least 10 points above the plain-prompt baseline by 22 February 2027, not measured until the bounded live run and its human evaluation run. Its closeout note never folded because its North Star check line carried words after "holds."; this note carries it instead. Since 2026-11-29 the engine drops keys a provider adds that the candidate schema does not name and names them in limitations, so one stray key no longer fails a whole read; ControlCenterProvider speaks Control Center's caller door (HUMOUR_ENGINE_CC_CALLER, /api/humour/<caller>) beside the growth-engine door; README section 5 adds the Punch-up, not verdict pattern. No published prompt changed. content-engine can now drop its local prune_to_schema and URL rewrite in scripts/post-pack/humour_check.py once it pins this commit. (2026-11-29)
-- documentation checked against the code on 2026-11-29. README says where humour-engine sits in Krish's second brain (a consultant that sparks him into life), its test count is the measured 128 passing and 1 skipped, and its map names the taxonomy loader, NOW.md, now-notes and .github. The runbook points at the real test ledger (evals/reports/test_ledger.json), gives the Control Center route to live inference and lists every HUMOUR_ENGINE_ variable the code reads; the model card and architecture name the Control Center provider. Every relative link and backticked repository path in the Markdown resolves, apart from paths in other repositories and gitignored run outputs. (2026-11-29)
-- Local vertical slice complete: text and conversation analysis with evidence spans, context, uncertainty;
-  compare; profile fit; counterfactual on supplied variants; CLI, HTTP (loopback) and MCP.
-- Style classifier measured on a sealed family-grouped test (202 texts): macro-F1 0.60 (single), 0.61
-  (hierarchical, gain within noise), 0.08 majority baseline.
-- Consumer surface: `humour_engine.concept` (CONTRACT_VERSION 1.0) plus `schemas/` for other repositories.
-- Real inference: not run. Human evaluation: pending. Personalisation: candidate only.
+It is for the fleet's content and growth engines and Krish's own sessions, not a buyer. It tells them why a line lands, on which words and with what context, before a stranger sees it. What it can show a Mindmake buyer, once judged: whether a written definition beats a plain prompt, measured by a person.
 
-## What is next and what is waiting on Krish
+## Where it is right now (as of 2026-12-21)
 
-- Next (2026-12-19): Krish judges evals/reports/live-run-2026-11-29-judging.md blind, opening live-run-2026-11-29-judging-key.json only afterwards; do not start the Live run workflow again.
-- North Star check (2026-12-19): holds.
+<!-- north-star-state {"week_of":null,"week_target":null,"current":null,"current_as_of":null,"current_source":"evals/ human evaluation of the bounded live run","urgency":4,"urgency_reason":"not measured yet"} --> **North Star number: U4, far behind.** Human-judged mechanism accuracy on the sealed family-grouped set: the engine minus the plain-prompt baseline: not measured yet, on the way to 10 percentage points by 22 February 2027. Measuring it is the first job.
+
+- **The gap: the model has run and nobody has judged it.** The one approved live run finished on 29 November: 55 items through three systems, 165 calls of a possible 330, 13 outputs refused by the validators. Until a person marks the readings, comprehension stays unproven. (2026-12-21)
+- **The judging packet cannot give the North Star number yet.** It asks about essential elements, unsupported claims and false jokes, but never whether the mechanism is right. It also shows a mechanism field that only some systems fill, which gives away part of the blinding. Both can be fixed from the saved report with no new model call. (2026-12-21)
+- **Working today:** text and conversation analysis with evidence spans, compare, profile fit, and counterfactuals on supplied variants, through the CLI, loopback HTTP and MCP. Other repositories import `humour_engine.concept` (contract 1.0) or call Control Center's humour route. 141 tests pass and 1 is skipped (run 2026-12-21).
+- **Measured:** only the local style classifier, on 202 sealed texts: macro-F1 0.60 single and 0.61 hierarchical (a gain within noise), against 0.08 for the majority baseline. It does not measure comprehension.
+- **Personalisation** is candidate only, with no holdout result.
 
 ## What changed recently
 
-- 2026-12-19 .github/workflows/live-run.yml gains a guard against a second run of the approved plan and names the pushed branch when it cannot open the pull request.
-- 2026-11-29 src/humour_engine/models/providers.py (ClaudeCodeProvider), src/humour_engine/evaluation/live_run.py, `humour live-run`, .github/workflows/live-run.yml, docs/operator_runbook.md, README.md.
-- 2026-11-29 the engine prunes provider keys the candidate schema does not name and lists them in limitations; ControlCenterProvider gains the caller door. Carried from 2026-11-24: the 2026-11-17 closeout note moved to docs/history/ that day, since the fold reads only Status, Changed, Next and the North Star check line.
-- 2026-11-17: [engine vertical slice](docs/history/2026-11-17-engine-vertical-slice.md)
+- 2026-12-21 Documentation checked against the code and the live run's report. The README, model card and limitations no longer say real inference has not run. This file takes the steward's shape, and older entries moved to [docs/history/LOG.md](docs/history/LOG.md).
+- 2026-12-19 The `Live run` workflow refuses a second start while the report is on main, so a stray click cannot spend the calls twice. If GitHub will not let it open a pull request, it names the pushed branch instead of failing quietly (pull request 14, merged).
+- 2026-11-29 The live run's report, packet and key reached main (pull request 7, opened by hand because GitHub Actions may not open pull requests here).
+- 2026-11-29 A stray key a provider adds is dropped and named in `limitations`; it used to fail the whole read. `ControlCenterProvider` gained the caller door, `/api/humour/<caller>`.
+
+## What is next and what is waiting on Krish
+
+- Next (2026-12-21): any session changes `judging_packet` in `src/humour_engine/evaluation/live_run.py` to ask "right mechanism: yes, partly, no" for each reading and to hide the mechanism field, then rebuilds the packet and its key from `evals/reports/live-run-2026-11-29.json` with no model call. Proof: the new packet on main with that question under every reading.
+- North Star check (2026-12-21): recalibration proposed. The metric names the sealed family-grouped set, but its source is the live run, whose 55 items are a different set; the ambition can stay if Krish names the live run's items as the set, or a sealed set is registered and run.
+- Waiting on Krish, as soon as the rebuilt packet is on main: judge it blind, and open the key only afterwards. This gives the first reading. The [evaluation protocol](docs/evaluation_protocol.md) also asks for a judge who did not build the engine.
+- Open, a content-engine session: move the pin in `requirements-humour-engine.txt` past `3ef39c8`. It still points at 17 November, before the engine dropped stray keys itself. Clears when that change merges, and content-engine can then remove its own copy of the fix.
+- Waiting on Krish: add the repository secret the docs steward needs, if it is not the one already here, so its nightly job can be installed (issue 15). Until then, a session that changes this repository keeps these documents current.
+- Hold: do not start the `Live run` workflow again. A new run needs Krish's approval, a new plan and a new file name.
+
+## Read next
+
+- [docs/NORTH_STAR.md](docs/NORTH_STAR.md): the number and what it needs first.
+- [README.md](README.md): the definition, how to integrate, what is measured.
+- [docs/operator_runbook.md](docs/operator_runbook.md): how to run it, and every environment variable.
+- [docs/evaluation_protocol.md](docs/evaluation_protocol.md): how comprehension is judged.
+- [docs/limitations.md](docs/limitations.md): what not to claim.
+
+## Do not trust
+
+- [The first closeout note](docs/history/2026-11-17-engine-vertical-slice.md) on the live run, the API key and the North Star: true on 17 November, all changed since.
+- `docs/NORTH_STAR.md` where it lists the live run as still to come: it finished on 29 November. Only Krish changes that file.

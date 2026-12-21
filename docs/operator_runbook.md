@@ -48,8 +48,9 @@ in the environment and the `claude` CLI on PATH (`npm i -g @anthropic-ai/claude-
 empty temporary directory, so no repository's CLAUDE.md reaches the model.
 
 The approved bounded live run (`evals/protocols/live_run_plan.json`, 55 items by plain, ontology and engine,
-at most 330 calls) runs only from the `Live run` workflow, started by hand in GitHub Actions
-(`.github/workflows/live-run.yml`, input `cli_json_schema`, default true). It calls
+at most 330 calls) **finished on 2026-11-29 and must not run again**: the `Live run` workflow
+(`.github/workflows/live-run.yml`) refuses to start while its report is on main. A new run needs Krish's approval, a
+new plan and a new stem. The workflow is started by hand in GitHub Actions (input `cli_json_schema`, default true) and calls
 `humour live-run --provider claudecode --plan evals/protocols/live_run_plan.json`, which:
 
 - builds each request the way the plan was built and runs it through `analyse()` once per system, with one
@@ -60,9 +61,11 @@ at most 330 calls) runs only from the `Live run` workflow, started by hand in Gi
   mechanical signals: rephrases read not_supported, valid-span rate, schema failure rate on the first call and
   after repair, p50 and p95 latency), `live-run-2026-11-29-judging.md` (system names hidden behind A, B and C,
   shuffled per item) and `live-run-2026-11-29-judging-key.json` (the key, opened only after judging);
-- uploads them as an artifact and opens a pull request with them.
+- uploads them as an artifact and opens a pull request with them. GitHub Actions could not open one here on
+  2026-11-29; the workflow then names the pushed branch, so open the pull request by hand.
 
-Locally, `humour live-run --limit-items 1` (three calls) checks the route before a full run.
+Before a newly approved run, `humour live-run --limit-items 1` (three calls) checks the route locally. Those calls are
+live too, so they need the same approval, and `--stem` keeps them from overwriting the saved report.
 
 Control Center route, with no key held here: set `HUMOUR_ENGINE_CC_CALLER=<caller>` (a repository named in Control
 Center's `HUMOUR_CALLERS`) or `HUMOUR_ENGINE_CC_ENGINE=<slug>` (a registered growth engine), plus

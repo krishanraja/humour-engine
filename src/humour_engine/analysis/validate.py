@@ -3,6 +3,11 @@
 An interpretation that cites missing evidence, uses labels outside the ontology,
 claims unobserved modalities or makes psychological claims about a person is
 rejected with a visible error. It is never quietly repaired.
+
+A slip of form is not a lack of grounding, so it does not cost the reading: a
+supplied fact cited by the right number in another notation (`fact_index`), and a
+valid label in the wrong place or one too many. Anything dropped or filled in on
+the way is named in `limitations`.
 """
 
 from __future__ import annotations
@@ -40,6 +45,34 @@ PSYCH_CLAIM = re.compile(
     r"(is|are) (an? )?(anxious|neurotic|bitter|hostile) (person|people|individual))\b",
     re.I,
 )
+
+
+# How a reply may write the number of a supplied fact. The model is shown the facts as one JSON list,
+# `"provided_facts": [...]`, and the tool schema numbers them from 0, so each form names one place in that
+# list and no other:
+#   1                   the number by itself, which is what the schema asks for
+#   #1                  the same number with a number sign in front
+#   provided_facts[1]   the path of that item in the JSON the model was shown; a JSON path counts from 0
+#   provided_fact[1]    the same path, with the list called by the claim's own source_kind
+# A form that would have to be interpreted ("fact 1", "the first fact", two numbers, a quoted fact) is not here.
+_FACT_NUMBER = re.compile(r"provided_facts?\[([0-9]{1,4})\]|#?([0-9]{1,4})")
+
+
+def fact_index(source_ref: str | None, supplied: int) -> int | None:
+    """Which of the `supplied` facts a provided_fact claim cites, counting from 0, or None when it cites none.
+
+    An empty reference is a citation only when one fact was supplied: the claim already says it rests on a
+    supplied fact, and there is no other fact it could mean. With two or more it would be a guess, so it is
+    refused, as is a number past the end of the list in any notation.
+    """
+    ref = (source_ref or "").strip()
+    if not ref:
+        return 0 if supplied == 1 else None
+    m = _FACT_NUMBER.fullmatch(ref)
+    if m is None:
+        return None
+    n = int(m[1] or m[2])
+    return n if n < supplied else None
 
 
 @dataclass
@@ -121,6 +154,7 @@ def validate_candidate(
 
     for ci in cand.interpretations:
         problems: list[str] = []
+        notes: list[str] = []  # slips of form set right below; they count only if the interpretation survives
         # labels
         clean_labels: dict[str, list[str]] = {}
         for axis, vals in ci.labels_by_axis.items():
@@ -130,13 +164,20 @@ def validate_candidate(
             bad = [v for v in vals if v not in tax.values(axis)]
             if bad:
                 problems.append(f"labels {bad} are not {axis} values")
-            if not tax.is_multi(axis) and len(vals) > 1:
-                problems.append(f"axis {axis} takes a single value")
             for v in vals:
                 needed = tax.modality_restricted.get(v)
                 if needed and not (set(needed) & {m.value for m in processed_modalities}):
                     problems.append(f"label {v} requires {needed} evidence that was not processed")
-            clean_labels[axis] = list(vals)
+            # Every value has now been held to the ontology, the ones about to be dropped included.
+            if axis == "target":
+                # not a label axis: the interpretation's own `target` field holds it, and is what callers read
+                if vals:
+                    notes.append(f"label target {vals} dropped: the target is read from the interpretation's own field")
+                continue
+            keep = len(vals) if tax.is_multi(axis) else 1  # the one the reply put first
+            if vals[keep:]:
+                notes.append(f"label {axis} {vals[keep:]} dropped: the axis takes one value, and {vals[0]} came first")
+            clean_labels[axis] = vals[:keep]
         text = _text_fields(ci)
         if UNOBSERVED_MODALITY.search(text) and not ({Modality.audio, Modality.video} & processed_modalities):
             problems.append("claims an unobserved audio/visual observation from text-only input")
@@ -169,7 +210,7 @@ def validate_candidate(
         # context claims
         pending_deps: list[dict] = []
         for cc in ci.context_claims:
-            status = "unverified"
+            status, source_ref = "unverified", cc.source_ref
             if cc.source_kind == "earlier_turn":
                 if cc.source_ref in segments:
                     status = "verified_in_input"
@@ -177,12 +218,13 @@ def validate_candidate(
                     problems.append(f"earlier_turn claim cites missing segment {cc.source_ref}")
                     continue
             elif cc.source_kind == "provided_fact":
-                ref = cc.source_ref or ""
-                if ref.isascii() and ref.isdigit() and int(ref) < len(context.provided_facts):
-                    status = "supplied"
-                else:
+                n = fact_index(source_ref, len(context.provided_facts))
+                if n is None:
                     problems.append("provided_fact claim does not cite a supplied fact index")
                     continue
+                if not (source_ref or "").strip():
+                    notes.append("a provided_fact claim named no fact: filled in as 0, the only fact supplied")
+                status, source_ref = "supplied", str(n)
             elif cc.source_kind in ("visual", "acoustic"):
                 wanted = Modality.image if cc.source_kind == "visual" else Modality.audio
                 if wanted not in processed_modalities:
@@ -191,13 +233,14 @@ def validate_candidate(
             else:
                 status = "assumed"
             pending_deps.append(
-                dict(claim=cc.claim, source_kind=cc.source_kind, source_ref=cc.source_ref, required=cc.required,
+                dict(claim=cc.claim, source_kind=cc.source_kind, source_ref=source_ref, required=cc.required,
                      verification_status=status)
             )
         if problems:
             # nothing from a rejected interpretation (spans, claims) reaches the result
             err("interpretation_rejected", f"{ci.id}: " + "; ".join(problems))
             continue
+        limitations += [f"{ci.id}: {n}" for n in notes]
         ev_ids = [book.commit(r) for r in resolved_ev]
         claim_refs: list[str] = []
         for d in pending_deps:

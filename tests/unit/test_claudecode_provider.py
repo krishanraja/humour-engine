@@ -101,6 +101,22 @@ def test_unknown_keys_are_left_to_the_engine():
     assert resp.payload["interpretations"][0]["mechanism"] == "pun"
 
 
+def test_labels_and_citations_are_left_to_the_engine():
+    """The published schema says more than the reply contract. Held to it here, one label too many would cost the
+    whole reply, or a second call; the validator judges it one interpretation at a time."""
+    payload = good_payload()
+    payload["interpretations"][0].update(
+        labels_by_axis={"mechanism": ["ambiguity"], "structure": ["one_liner", "notice"], "target": ["self"]},
+        context_claims=[{"claim": "the advert used the word", "source_kind": "provided_fact"}])
+    run = FakeRunner(_ok(payload))
+    req = _req()
+    req.context.provided_facts = ["The bank's advert promised interest."]
+    res = analyse(req, EngineDeps(providers={"claudecode": ClaudeCodeProvider(runner=run)}))
+    assert len(run.calls) == 1 and res.status.value == "complete"
+    assert res.interpretations[0].labels_by_axis == {"mechanism": ["ambiguity"], "structure": ["one_liner"]}
+    assert len(res.limitations) == 3  # two labels dropped, one fact filled in
+
+
 def test_available_needs_token_and_binary(monkeypatch):
     assert ClaudeCodeProvider.available()
     monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN")

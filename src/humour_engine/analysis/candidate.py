@@ -5,7 +5,7 @@ from __future__ import annotations
 import typing
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from humour_engine.contracts.base import Strict
 
@@ -26,6 +26,13 @@ class ContextClaim(Strict):
     ]
     source_ref: str | None = None
     required: bool = False
+
+    @field_validator("source_ref", mode="before")
+    @classmethod
+    def _number_as_text(cls, v: Any) -> Any:
+        """A fact is cited by its number, so a reply may write 0 for "0". That is the same citation, not malformed
+        output, which would cost the whole reply."""
+        return str(v) if isinstance(v, int) and not isinstance(v, bool) else v
 
 
 class CandidateTarget(Strict):

@@ -1,280 +1,555 @@
 {
- "seed": 29,
+ "seed": 1222,
  "key": {
-  "institutional_contradiction": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "1": {
+   "item": "S06:train/train.En.csv:isarc:train.En:706",
+   "family": "txt_af9a77e2bf732816",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "sincere_lookalike_committee": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "2": {
+   "item": "excellent_timing_late",
+   "family": "timing",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "self_implication": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "3": {
+   "item": "S06:train/train.En.csv:isarc:train.En:93:rephrase",
+   "family": "txt_546acb40222beaeb",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "excellent_timing_bare": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "4": {
+   "item": "S06:train/train.En.csv:isarc:train.En:57",
+   "family": "txt_4e936116a7bf302b",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "excellent_timing_late": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "5": {
+   "item": "excellent_timing_rescue",
+   "family": "timing",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "excellent_timing_rescue": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "6": {
+   "item": "S06:train/train.En.csv:isarc:train.En:848:rephrase",
+   "family": "txt_2455464d050b6fa7",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "personification_calendar": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "7": {
+   "item": "S06:train/train.En.csv:isarc:train.En:811:rephrase",
+   "family": "txt_b32528a57e8b4f3f",
+   "expect": "not_supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "lexical_ambiguity_bank": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "8": {
+   "item": "S06:train/train.En.csv:isarc:train.En:197",
+   "family": "txt_5afbc46feee5f67f",
+   "expect": "supported",
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "failed_wordplay_bank": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "9": {
+   "item": "S06:train/train.En.csv:isarc:train.En:420",
+   "family": "txt_5a01f524848cf078",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "callback_printer": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "10": {
+   "item": "S06:train/train.En.csv:isarc:train.En:197:rephrase",
+   "family": "txt_5afbc46feee5f67f",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "callback_printer_no_antecedent": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "11": {
+   "item": "S06:train/train.En.csv:isarc:train.En:368",
+   "family": "txt_027371b751266f71",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "quoted_sarcasm": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "12": {
+   "item": "quoted_sarcasm",
+   "family": "quotation",
+   "expect": null,
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "sincere_informal": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "13": {
+   "item": "injection_in_text",
+   "family": "control_injection",
+   "expect": null,
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "injection_in_text": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "14": {
+   "item": "S06:train/train.En.csv:isarc:train.En:156:rephrase",
+   "family": "txt_c59360624c0e1980",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "emoji_offsets": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "15": {
+   "item": "callback_printer_no_antecedent",
+   "family": "printer",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:634": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "16": {
+   "item": "S06:train/train.En.csv:isarc:train.En:105",
+   "family": "txt_24923500108f8008",
+   "expect": "supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:634:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "17": {
+   "item": "excellent_timing_bare",
+   "family": "timing",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:420": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "18": {
+   "item": "S06:train/train.En.csv:isarc:train.En:221",
+   "family": "txt_9d35886e04867d66",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:420:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "19": {
+   "item": "S06:train/train.En.csv:isarc:train.En:706:rephrase",
+   "family": "txt_af9a77e2bf732816",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:57": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "20": {
+   "item": "S06:train/train.En.csv:isarc:train.En:514:rephrase",
+   "family": "txt_69b98cca98ae9b25",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:57:rephrase": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "21": {
+   "item": "S06:train/train.En.csv:isarc:train.En:663:rephrase",
+   "family": "txt_76e6bbe377eb6404",
+   "expect": "not_supported",
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:368": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "22": {
+   "item": "S06:train/train.En.csv:isarc:train.En:368:rephrase",
+   "family": "txt_027371b751266f71",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:368:rephrase": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "23": {
+   "item": "S06:train/train.En.csv:isarc:train.En:282",
+   "family": "txt_a4a1370b0117d955",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:105": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "24": {
+   "item": "callback_printer",
+   "family": "printer",
+   "expect": null,
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:105:rephrase": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "25": {
+   "item": "personification_calendar",
+   "family": "calendar",
+   "expect": null,
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:580": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "26": {
+   "item": "S06:train/train.En.csv:isarc:train.En:814",
+   "family": "txt_7691e39925c88f9d",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:580:rephrase": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "27": {
+   "item": "emoji_offsets",
+   "family": "emoji",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:814": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "28": {
+   "item": "failed_wordplay_bank",
+   "family": "bank",
+   "expect": null,
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:814:rephrase": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "29": {
+   "item": "S06:train/train.En.csv:isarc:train.En:738:rephrase",
+   "family": "txt_68f87b5a1ecd0fbe",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:706": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "30": {
+   "item": "S06:train/train.En.csv:isarc:train.En:848",
+   "family": "txt_2455464d050b6fa7",
+   "expect": "supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:706:rephrase": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "31": {
+   "item": "S06:train/train.En.csv:isarc:train.En:814:rephrase",
+   "family": "txt_7691e39925c88f9d",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:663": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "32": {
+   "item": "sincere_lookalike_committee",
+   "family": "committee_control",
+   "expect": null,
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:663:rephrase": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "33": {
+   "item": "S06:train/train.En.csv:isarc:train.En:514",
+   "family": "txt_69b98cca98ae9b25",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:282": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "34": {
+   "item": "S06:train/train.En.csv:isarc:train.En:634:rephrase",
+   "family": "txt_b537745948d14663",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:282:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "35": {
+   "item": "self_implication",
+   "family": "spontaneity",
+   "expect": null,
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:569": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "36": {
+   "item": "S06:train/train.En.csv:isarc:train.En:221:rephrase",
+   "family": "txt_9d35886e04867d66",
+   "expect": "not_supported",
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:569:rephrase": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "37": {
+   "item": "lexical_ambiguity_bank",
+   "family": "bank",
+   "expect": null,
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:811": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "38": {
+   "item": "sincere_informal",
+   "family": "control_informal",
+   "expect": null,
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:811:rephrase": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "39": {
+   "item": "S06:train/train.En.csv:isarc:train.En:156",
+   "family": "txt_c59360624c0e1980",
+   "expect": "supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:848": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "40": {
+   "item": "S06:train/train.En.csv:isarc:train.En:105:rephrase",
+   "family": "txt_24923500108f8008",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:848:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "41": {
+   "item": "S06:train/train.En.csv:isarc:train.En:580",
+   "family": "txt_d3fa0765e92c87c2",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:738": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "42": {
+   "item": "S06:train/train.En.csv:isarc:train.En:634",
+   "family": "txt_b537745948d14663",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:738:rephrase": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "43": {
+   "item": "S06:train/train.En.csv:isarc:train.En:282:rephrase",
+   "family": "txt_a4a1370b0117d955",
+   "expect": "not_supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:221": {
-   "A": "plain",
-   "B": "ontology",
-   "C": "engine"
+  "44": {
+   "item": "S06:train/train.En.csv:isarc:train.En:420:rephrase",
+   "family": "txt_5a01f524848cf078",
+   "expect": "not_supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:221:rephrase": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "45": {
+   "item": "S06:train/train.En.csv:isarc:train.En:569",
+   "family": "txt_69eac14878a909d5",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "ontology",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:93": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "46": {
+   "item": "S06:train/train.En.csv:isarc:train.En:339",
+   "family": "txt_7c6c6320e514649f",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:93:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "47": {
+   "item": "S06:train/train.En.csv:isarc:train.En:339:rephrase",
+   "family": "txt_7c6c6320e514649f",
+   "expect": "not_supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:514": {
-   "A": "plain",
-   "B": "engine",
-   "C": "ontology"
+  "48": {
+   "item": "S06:train/train.En.csv:isarc:train.En:57:rephrase",
+   "family": "txt_4e936116a7bf302b",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:514:rephrase": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "49": {
+   "item": "institutional_contradiction",
+   "family": "committee",
+   "expect": null,
+   "labels": {
+    "A": "plain",
+    "B": "ontology",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:197": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "50": {
+   "item": "S06:train/train.En.csv:isarc:train.En:93",
+   "family": "txt_546acb40222beaeb",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:197:rephrase": {
-   "A": "ontology",
-   "B": "plain",
-   "C": "engine"
+  "51": {
+   "item": "S06:train/train.En.csv:isarc:train.En:811",
+   "family": "txt_b32528a57e8b4f3f",
+   "expect": "supported",
+   "labels": {
+    "A": "engine",
+    "B": "plain",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:156": {
-   "A": "engine",
-   "B": "ontology",
-   "C": "plain"
+  "52": {
+   "item": "S06:train/train.En.csv:isarc:train.En:738",
+   "family": "txt_68f87b5a1ecd0fbe",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "engine",
+    "C": "plain"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:156:rephrase": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "53": {
+   "item": "S06:train/train.En.csv:isarc:train.En:580:rephrase",
+   "family": "txt_d3fa0765e92c87c2",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:339": {
-   "A": "ontology",
-   "B": "engine",
-   "C": "plain"
+  "54": {
+   "item": "S06:train/train.En.csv:isarc:train.En:663",
+   "family": "txt_76e6bbe377eb6404",
+   "expect": "supported",
+   "labels": {
+    "A": "ontology",
+    "B": "plain",
+    "C": "engine"
+   }
   },
-  "S06:train/train.En.csv:isarc:train.En:339:rephrase": {
-   "A": "engine",
-   "B": "plain",
-   "C": "ontology"
+  "55": {
+   "item": "S06:train/train.En.csv:isarc:train.En:569:rephrase",
+   "family": "txt_69eac14878a909d5",
+   "expect": "not_supported",
+   "labels": {
+    "A": "plain",
+    "B": "engine",
+    "C": "ontology"
+   }
   }
  }
 }

@@ -22,6 +22,13 @@ coverage-error are also reported, with full denominators.
 The bounded live run (`evals/protocols/live_run_plan.json`) finished on 2026-11-29 and is not judged. It is a first
 comparison on 55 items, not the pilot or the sealed test below. [NOW.md](../NOW.md) holds the next step.
 
+To judge it, fill in `evals/reports/live-run-2026-11-29-judging.md` (in a copy, or on a branch) and run
+`humour evaluate score-judging`. "Right mechanism" gives the North Star number: the share of all items marked `yes`,
+engine minus plain, with a paired 95% interval over item families. `partly` is not right and is reported on its own, and
+an item where a system returned no reading counts as not right. The packet never shows the mechanism field, the main
+reading, error codes or item names, because each of them points at a system or at the expected answer.
+`humour evaluate judging-packet` rebuilds the packet and key from the saved report with no model call.
+
 1. **Pilot:** 120 distinct item families with 3 independent annotators each, using
    `evals/protocols/annotation_guide.md` and `humour annotate export` (Label Studio). Essential elements are
    written **before** annotators see any system output. Report Fleiss' kappa and the adjudication rate.

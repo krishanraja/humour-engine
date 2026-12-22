@@ -284,7 +284,7 @@ The first comprehension measure needs a person, not more model calls. The bounde
 diagnostic pack plus 20 iSarcasmEval sarcastic/rephrase pairs (`evals/protocols/live_run_plan.json`). Every output
 and the mechanical signals are in `evals/reports/live-run-2026-11-29.json`. If you will judge the packet, read that
 file and the key only afterwards. The `Live run` workflow refuses to start again while the report is on main.
-What the packet still needs before judging is in [NOW.md](NOW.md).
+Judging it is a person's job, and [docs/evaluation_protocol.md](docs/evaluation_protocol.md) section 3 says how.
 
 ## 8. Running it
 

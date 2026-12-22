@@ -7,6 +7,11 @@ name: Auto-merge
 # here, and the author is Krish or the Actions bot; the rule is
 # .github/scripts/auto-merge-pick.jq). A draft is left alone. Red CI never
 # merges.
+#
+# A pull request labelled `keep` (any letter case) waits for Krish to merge it
+# by hand (AGENTS.md, "Authority"). Until 22 December 2026 the label was never
+# read, so a green one merged itself. Taking the label off starts nothing here:
+# merge by hand, or run the checks again.
 on:
   workflow_run:
     workflows: [CI]
@@ -42,13 +47,19 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          prs=$(gh pr list -R "$REPO" --head "$BRANCH" --state open \
-            --json number,headRefOid,isDraft,isCrossRepository,author,headRepositoryOwner)
-          pr=$(printf '%s' "$prs" | jq -r --arg sha "$SHA" --arg owner "$OWNER" -f .github/scripts/auto-merge-pick.jq)
-          if [ -z "$pr" ]; then echo "No open, ready pull request of ours at $SHA on $BRANCH; nothing to merge."; exit 0; fi
+          pick() {
+            prs=$(gh pr list -R "$REPO" --head "$BRANCH" --state open \
+              --json number,headRefOid,isDraft,isCrossRepository,author,headRepositoryOwner,labels) || return 1
+            printf '%s' "$prs" | jq -r --arg sha "$SHA" --arg owner "$OWNER" -f .github/scripts/auto-merge-pick.jq
+          }
+          pr=$(pick)
+          if [ -z "$pr" ]; then echo "No open, ready pull request of ours without a keep label at $SHA on $BRANCH; nothing to merge."; exit 0; fi
           waiting=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
             --jq '[.workflow_runs[] | select(.name == "CI") | select(.status != "completed" or .conclusion != "success")] | length')
           if [ "$waiting" != "0" ]; then echo "$waiting other CI run(s) on $SHA are not green yet; the last green one merges."; exit 0; fi
+          # Krish may have added the keep label since that first look, so look once more just before merging.
+          still=$(pick)
+          if [ "$still" != "$pr" ]; then echo "#$pr changed while its checks were read (a keep label, a draft or a new commit); not merging it."; exit 0; fi
           gh pr merge "$pr" -R "$REPO" --squash --delete-branch
           echo "Merged #$pr ($SHA) on green CI."
           # A merge made with GitHub's own token starts no push workflow on

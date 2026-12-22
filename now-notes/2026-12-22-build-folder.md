@@ -1,0 +1,4 @@
+Status: The tracked `build/` folder is gone and ignored. It held 53 copies made on 17 November, and five of them differed from `src`. Installing from a checkout could put those old copies in place of `src`, depending only on file times. Nothing in this repository read it. No prompt, card or contract changed, and the live run's packet is untouched.
+Next: Krish, or a judge they name who did not build the engine, fills in `evals/reports/live-run-2026-11-29-judging.md` without opening the key or the saved report, then a session runs `humour evaluate score-judging`. Proof: the command prints a value and an interval in place of "no reading".
+
+North Star check (2026-12-22): recalibration proposed. The metric names the sealed family-grouped set, but the live run read 55 other items; Krish says whether those count as the set, or a sealed set is registered and run.

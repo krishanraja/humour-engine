@@ -254,7 +254,7 @@ minor version and breaking changes bump the major version.
 
 ```text
 local implementation:           complete (text and conversation)
-offline contract checks:        pass (141 tests, 1 skipped; 15/15 fixture diagnostics)
+offline contract checks:        pass (145 tests, 1 skipped; 15/15 fixture diagnostics)
 real inference:                 ran once for evaluation, 2026-11-29 (Claude Code route; 165 calls, 13 outputs refused)
 dataset reuse:                  S01, S02, S06 active; S03 dormant; S04, S05 reference only
 classifier reproduction:        independent re-implementation measured; not a reproduction of the papers

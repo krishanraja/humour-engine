@@ -7,6 +7,10 @@
 - **Human evaluation has not run.** The annotation guide, Label Studio config, pairwise packets and agreement
   statistics are built, and the live run has a blinded packet, but no
   annotations or judgements exist yet.
+- **The packet's blinding is not perfect.** It hides the systems' names and the layout that gave them away. It does not
+  rewrite their words, so length, style and the number of readings can still hint at a system. The key and the saved
+  report, which both name the systems, sit beside the packet in this public repository, so the blinding also rests on
+  the judge not opening them first.
 - **Style classifier scope.** It covers one dataset's five labels, uses TF-IDF features and has a small test
   set (202 texts, 35 to 49 per class). The hierarchical variant's gain is within noise. The neutral class may
   be separated partly by register.

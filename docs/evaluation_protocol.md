@@ -26,7 +26,9 @@ To judge it, fill in `evals/reports/live-run-2026-11-29-judging.md` (in a copy, 
 `humour evaluate score-judging`. "Right mechanism" gives the North Star number: the share of all items marked `yes`,
 engine minus plain, with a paired 95% interval over item families. `partly` is not right and is reported on its own, and
 an item where a system returned no reading counts as not right. The packet never shows the mechanism field, the main
-reading, error codes or item names, because each of them points at a system or at the expected answer.
+reading, error codes, evidence quotes, a separate line of reasoning or item names, because each of them points at a
+system or at the expected answer. The words are the systems' own, so length and style can still differ between them
+([limitations](limitations.md)). The judge opens neither the key nor the saved report until the packet is filled in.
 `humour evaluate judging-packet` rebuilds the packet and key from the saved report with no model call.
 
 1. **Pilot:** 120 distinct item families with 3 independent annotators each, using

@@ -60,7 +60,8 @@ new plan and a new stem. The workflow is started by hand in GitHub Actions (inpu
 - writes `evals/reports/live-run-2026-11-29.json` after every output (every output, raw payloads, and the
   mechanical signals: rephrases read not_supported, valid-span rate, schema failure rate on the first call and
   after repair, p50 and p95 latency), `live-run-2026-11-29-judging.md` (system names hidden behind A, B and C,
-  shuffled per item) and `live-run-2026-11-29-judging-key.json` (the key, opened only after judging);
+  shuffled per item) and `live-run-2026-11-29-judging-key.json` (the key, opened only after judging; `humour evaluate
+  score-judging` reads both, `docs/evaluation_protocol.md` section 3);
 - uploads them as an artifact and opens a pull request with them. GitHub Actions could not open one here on
   2026-11-29; the workflow then names the pushed branch, so open the pull request by hand.
 

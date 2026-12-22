@@ -173,6 +173,32 @@ def eval_plan_live(
     typer.echo(json.dumps({k: v for k, v in plan.items() if k != "items"}, indent=1))
 
 
+@evaluate_app.command("judging-packet")
+def eval_judging_packet(
+    report: Path = typer.Option(REPO_ROOT / "evals" / "reports" / "live-run-2026-11-29.json", "--report"),
+):
+    """Rebuild a run's blinded judging packet and its key from the saved report. Spends nothing."""
+    from humour_engine.evaluation.live_run import write_packet
+
+    for p in write_packet(json.loads(report.read_text()), report.parent, report.stem):
+        typer.echo(str(p))
+
+
+@evaluate_app.command("score-judging")
+def eval_score_judging(
+    packet: Path = typer.Option(REPO_ROOT / "evals" / "reports" / "live-run-2026-11-29-judging.md", "--packet"),
+    key: Path = typer.Option(REPO_ROOT / "evals" / "reports" / "live-run-2026-11-29-judging-key.json", "--key"),
+):
+    """The North Star reading from a packet a person has filled in. Refuses one with a reading left unmarked."""
+    from humour_engine.evaluation.judging import PacketError, score
+
+    try:
+        typer.echo(json.dumps(score(packet.read_text(), json.loads(key.read_text())), indent=1))
+    except PacketError as problem:
+        typer.echo(f"no reading: {problem}", err=True)
+        raise typer.Exit(1) from None
+
+
 @app.command("live-run")
 def live_run(
     plan_path: Path = typer.Option(REPO_ROOT / "evals" / "protocols" / "live_run_plan.json", "--plan"),

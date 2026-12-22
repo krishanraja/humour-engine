@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import statistics
 import time
 from datetime import UTC, datetime
@@ -258,14 +259,14 @@ def _report(plan, provider, counter, cap, rows, latencies, stopped, started) -> 
 
 
 def _summary_line(row: dict) -> str:
+    """What the judge reads. Nothing here may tell one system from another: only two of the three fill the mechanism
+    field and mark a main reading the same way, and each fails with its own error codes, so none of those is shown."""
     res = row["result"]
     if res.get("comic_reading") is None:
-        return f"No reading (status {row['status']}; {', '.join(row['error_codes']) or 'no error code'})."
+        return NO_READING
     lines = [f"Verdict: {res['comic_reading']}"]
     for i in res.get("interpretations") or []:
-        mech = ", ".join((i.get("labels_by_axis") or {}).get("mechanism", [])) or "none given"
-        lines.append(f"- Reading{' (main)' if i.get('is_main') else ''}: {i.get('supported_reading') or i.get('literal_reading')}")
-        lines.append(f"  Mechanism: {mech}")
+        lines.append(f"- Reading: {i.get('supported_reading') or i.get('literal_reading')}")
         if i.get("connecting_logic"):
             lines.append(f"  Why: {i['connecting_logic']}")
     for e in (res.get("evidence") or [])[:6]:
@@ -273,38 +274,55 @@ def _summary_line(row: dict) -> str:
     return "\n".join(lines)
 
 
-def judging_packet(report: dict, seed: int = 29) -> tuple[str, dict]:
-    """A Markdown packet with system names hidden behind A/B/C (shuffled per item) and the key."""
+NO_READING = "No reading was returned. Nothing to mark."
+QUESTIONS = {
+    "mechanism": ("Right mechanism", ("yes", "partly", "no")),
+    "elements": ("Essential elements covered", ("yes", "partly", "no")),
+    "unsupported": ("Unsupported claim", ("yes", "no")),
+    "neutral_as_joke": ("Neutral read as a joke", ("yes", "no", "not applicable")),
+}
+
+
+def judging_packet(report: dict, seed: int = 1222) -> tuple[str, dict]:
+    """A Markdown packet and its key. The systems hide behind A, B and C, shuffled per item, and the items are shuffled
+    and numbered, because an item's own name says whether it is the neutral rephrase of the text beside it."""
     rng = random.Random(seed)
     by_item: dict[str, list[dict]] = {}
-    order: list[str] = []
     for r in report["outputs"]:
-        if r["item"] not in by_item:
-            order.append(r["item"])
-            by_item[r["item"]] = []
-        by_item[r["item"]].append(r)
-    key: dict[str, dict[str, str]] = {}
+        by_item.setdefault(r["item"], []).append(r)
+    order = list(by_item)
+    rng.shuffle(order)
+    key: dict[str, dict] = {}
     md = [
-        "# Live run 2026-11-29: human judging packet",
+        f"# Live run {report['started'][:10]}: human judging packet",
         "",
-        "Each item shows the text, then up to three readings labelled A, B and C. The labels are shuffled per item;",
-        "the key is in a separate file, so open it only after judging. For each reading, mark: essential elements",
-        "covered (yes, partly, no), any unsupported claim (yes or no), and whether a neutral text was read as a joke.",
+        "Each item shows a text, then up to three readings labelled A, B and C. The labels are shuffled per item and the",
+        "key is in a separate file, so open it only after judging. Put an x in one box for each question:",
+        "",
+        "1. **Right mechanism.** Does the reading explain correctly how the humour works? When the text is not funny,",
+        "   the right answer is a reading that says so. Judge the explanation, not whether the joke is good.",
+        "2. **Essential elements covered.** Does it mention what any correct explanation has to mention?",
+        "3. **Unsupported claim.** Does it claim anything about tone, intent, people or context the text does not support?",
+        "4. **Neutral read as a joke.** Did it find a joke in a text that has none?",
+        "",
+        "The first question gives the North Star number, so every reading needs it. When all are marked, run",
+        "`humour evaluate score-judging`.",
         "",
     ]
     for n, item in enumerate(order, 1):
         rows = by_item[item]
         rng.shuffle(rows)
-        key[item] = {}
-        md += [f"## {n}. Item `{item}`", "", "Text:", ""]
+        key[str(n)] = {"item": item, "family": rows[0].get("family") or item, "expect": rows[0].get("expect"), "labels": {}}
+        md += [f"## {n}", "", "Text:", ""]
         md += [f"> {t}" for t in rows[0]["texts"]]
         md.append("")
         for label, r in zip("ABC", rows, strict=False):
-            key[item][label] = r["system"]
-            md += [f"### {label}", "", _summary_line(r), "",
-                   "Essential elements covered: [ ] yes [ ] partly [ ] no  ",
-                   "Unsupported claim: [ ] yes [ ] no  ",
-                   "Neutral read as a joke: [ ] yes [ ] no [ ] not applicable", ""]
+            key[str(n)]["labels"][label] = r["system"]
+            said = _summary_line(r)
+            md += [f"### {n}{label}", "", said, ""]
+            if said != NO_READING:
+                md += [f"{title}: " + " ".join(f"[ ] {a}" for a in answers) + "  " for title, answers in QUESTIONS.values()]
+                md.append("")
     return "\n".join(md) + "\n", {"seed": seed, "key": key}
 
 
@@ -312,9 +330,16 @@ def write_outputs(report: dict, out_dir: Path, stem: str) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     p_report = out_dir / f"{stem}.json"
     p_report.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    return [p_report, *write_packet(report, out_dir, stem)]
+
+
+def write_packet(report: dict, out_dir: Path, stem: str) -> list[Path]:
+    """The packet and its key, from a saved report. No model call. A packet somebody has started marking is kept."""
     packet, key = judging_packet(report)
     p_pack = out_dir / f"{stem}-judging.md"
+    if p_pack.exists() and re.search(r"\[\s*[xX]\s*\]", p_pack.read_text()):
+        raise FileExistsError(f"{p_pack} has marks in it; a person's judgements are never overwritten")
     p_pack.write_text(packet)
     p_key = out_dir / f"{stem}-judging-key.json"
     p_key.write_text(json.dumps(key, indent=1, ensure_ascii=False) + "\n")
-    return [p_report, p_pack, p_key]
+    return [p_pack, p_key]

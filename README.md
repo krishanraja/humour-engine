@@ -240,6 +240,8 @@ Rules for consumers:
 | `complete` means every requested task completed; otherwise `partial`, `abstained`, `unsupported` or `failed`, with typed errors | result validator |
 | Every evidence span resolves exactly to the original text | `analysis/validate.py` |
 | Interpretations citing missing evidence, off-ontology labels, unobserved audio or video, invented intent or personality claims are rejected visibly, and nothing from them leaks into the result | `analysis/validate.py` |
+| A slip of form does not cost a grounded reading: `provided_facts[0]`, `#0` and `0` all cite the first supplied fact; a claim that names none is read as the only fact, when only one was supplied; a `target` label or a second value on a one-value axis is dropped alone. What was dropped or filled in is named in `limitations`. A fact that was not supplied is still refused | `analysis/validate.py` |
+| The tool schema tells the model each label axis with its allowed values, and how to cite a supplied fact or an earlier turn, before it answers | `analysis/prompt.py` |
 | Fixture output is always labelled and only answers its registered inputs | `models/providers.py` |
 | External inference runs only when the request allowlists a provider and sets `allow_external_inference` | `analysis/core.py` |
 | Every model call (initial, repair, critic, counterfactual, compare branches) reserves budget first; one shared ledger per comparison; server-side call clamp | `operations/budget.py` |
@@ -254,7 +256,7 @@ minor version and breaking changes bump the major version.
 
 ```text
 local implementation:           complete (text and conversation)
-offline contract checks:        pass (145 tests, 1 skipped; 15/15 fixture diagnostics)
+offline contract checks:        pass (226 tests, 1 skipped; 15/15 fixture diagnostics)
 real inference:                 ran once for evaluation, 2026-11-29 (Claude Code route; 165 calls, 13 outputs refused)
 dataset reuse:                  S01, S02, S06 active; S03 dormant; S04, S05 reference only
 classifier reproduction:        independent re-implementation measured; not a reproduction of the papers

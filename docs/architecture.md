@@ -24,12 +24,14 @@ AnalysisRequest (strict schema)
   -> select_context: focus never cut; nearest context first; omission reported; abstain if setup may be lost
   -> choose provider: allowlist + allow_external_inference; empty allowlist = no inference
   -> retrieve cards (lexical; excludes the analysed item and any held-out blocklist)
-  -> build prompt (one builder; material JSON-encoded inside <material>; system prompt fixed)
+  -> build prompt (one builder; material JSON-encoded inside <material>; system prompt fixed; the tool schema
+     lists each label axis with its values and says how to cite a supplied fact or an earlier turn)
   -> BudgetLedger.reserve -> provider call -> settle actual usage
   -> prune_unknown_keys: keys the schema does not name are dropped and named in limitations
   -> Candidate (strict) -> one repair call only if budget remains
   -> validate_candidate: exact spans, segment ids, ontology labels, modality guard, psychological-claim guard,
-     intent provenance, context-claim provenance, reading consistency
+     intent provenance, context-claim provenance, reading consistency. A label in the wrong place, or one too
+     many, is dropped alone, and a lone supplied fact cited without its number is filled in; limitations names both
   -> optional bounded second assessment (adds counterevidence, never overrules)
   -> styles / attribution / profile_fit / counterfactual tasks
   -> AnalysisResult (completion invariants enforced by the model validator)

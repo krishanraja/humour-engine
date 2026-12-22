@@ -7,6 +7,7 @@
 | S01 XAI analyses | error analysis | 293 texts (all inside S02) | five-class label plus upstream model predictions | labels `imported_unknown`; predictions `model` |
 | S06 iSarcasmEval train (En) | contrastive live-run items | 3,467 tweets, 867 rephrases | intended sarcasm and 6 categories | `original_author` (sarcastic flag, rephrase), `human_annotator` (categories) |
 | ENG fixture pack | engineering diagnostics | 15 cases, 11 families | expectations only | author-written, unreviewed |
+| ENG supplied-fact cases | checks of citations and labels, never a live-run item | 8 cases | expectations only | author-written, unreviewed; the reply shapes come from live replies |
 
 ## Split
 

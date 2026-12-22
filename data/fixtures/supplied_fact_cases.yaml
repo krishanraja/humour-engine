@@ -1,0 +1,202 @@
+# Recorded replies to requests that supply facts. Same format as diagnostic_cases.yaml, kept apart from it because
+# that pack is also the item list of the live comparison.
+# status: synthetic_unreviewed. The texts and wording are written here. The shapes are real: each `reply_shape` says
+# where a live reply broke in that way. Until 22 December 2026 no recorded case supplied a fact, so a caller that
+# always supplies one was refused about three replies in eight and no test here could say so.
+# - expect.facts: the index every provided_fact claim ends up citing
+# - expect.notes: what the result must say was dropped or filled in
+# - expect.refused: what the interpretation is refused for; nothing from it may reach the result
+version: 1
+status: synthetic_unreviewed
+cases:
+  - id: fact_cited_by_path
+    family: supplied_facts
+    reply_shape: "provided_facts[0], the path in the JSON the model is shown (22 December 2026, twice in eight replies)"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "We held a two-hour meeting to approve a four-pound stapler."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip."]}
+    expect:
+      comic_reading: supported
+      mechanisms_any: [incongruity]
+      context_kinds: [provided_fact, cultural]
+      facts: ["0"]
+      notes: []
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: supported_inference, evidence: [{segment_id: l1, quote: "two-hour meeting to approve a four-pound stapler"}]}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: A two-hour meeting was held to approve a stapler that costs four pounds.
+          supported_reading: The approval cost far more than the thing approved.
+          labels_by_axis: {mechanism: [incongruity, exaggeration], rhetorical_mode: [observational], register: [textually_understated], structure: [one_liner], social_function: [unclear]}
+          target: {subject: meetings that cost more than their subject, target: behaviour}
+          evidence: [{segment_id: l1, quote: "a four-pound stapler"}]
+          context_claims:
+            - {claim: Approval meetings often cost more than small purchases, source_kind: cultural, required: true}
+            - {claim: The line is read on screen, source_kind: provided_fact, source_ref: "provided_facts[0]"}
+      missing_context: []
+
+  - id: fact_cited_by_path_with_target_labels
+    family: supplied_facts
+    reply_shape: "the path again, with two target values under labels_by_axis (22 December 2026)"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "Me, asking the robot what I think."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip."]}
+    expect:
+      comic_reading: supported
+      mechanisms_any: [incongruity]
+      context_kinds: [provided_fact]
+      facts: ["0"]
+      notes: ["i1: label target ['self', 'behaviour'] dropped: the target is read from the interpretation's own field"]
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: supported_inference, evidence: [{segment_id: l1, quote: "asking the robot what I think"}]}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: The speaker asks a machine to tell them their own opinion.
+          supported_reading: The one thing nobody else can know is the thing being looked up.
+          labels_by_axis: {social_function: [self_directed], mechanism: [incongruity], rhetorical_mode: [observational], register: [compressed, conversational], structure: [meme_caption], target: [self, behaviour]}
+          target: {subject: leaning on a tool for one's own opinion, target: self, perspective: first person}
+          evidence: [{segment_id: l1, quote: "what I think"}]
+          context_claims:
+            - {claim: The caption form is a familiar meme, source_kind: cultural}
+            - {claim: The line is read on screen, source_kind: provided_fact, source_ref: "provided_facts[0]"}
+      missing_context: []
+
+  - id: only_fact_not_named
+    family: supplied_facts
+    reply_shape: "a provided_fact claim with no source_ref, one fact supplied (22 December 2026)"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "The new model answers in under a second."}]
+      context: {provided_facts: ["This is a plain fact card, not a joke."]}
+    expect:
+      comic_reading: not_supported
+      context_kinds: [provided_fact]
+      facts: ["0"]
+      notes: ["i1: a provided_fact claim named no fact: filled in as 0, the only fact supplied"]
+    fixture_response:
+      comic_reading: not_supported
+      humour_attempt: {status: not_established}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: A model replies in less than a second.
+          supported_reading: null
+          target: {target: none}
+          evidence: [{segment_id: l1, quote: "answers in under a second"}]
+          context_claims: [{claim: The text is a fact card, source_kind: provided_fact}]
+      missing_context: []
+
+  - id: second_fact_of_two
+    family: supplied_facts
+    reply_shape: "the path, with a second fact to be told apart from the first"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "Great. Another update to the update."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip.", "The app updated twice that morning."]}
+    expect:
+      comic_reading: supported
+      mechanisms_any: [irony]
+      context_kinds: [provided_fact]
+      facts: ["1"]
+      notes: []
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: supported_inference, evidence: [{segment_id: l1, quote: "Great."}]}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: The speaker welcomes a second update.
+          supported_reading: The welcome is not meant; the second update is one too many.
+          labels_by_axis: {mechanism: [irony], structure: [one_liner]}
+          target: {subject: repeated updates, target: situation}
+          evidence: [{segment_id: l1, quote: "Another update to the update"}]
+          context_claims: [{claim: The app had already updated that morning, source_kind: provided_fact, source_ref: "provided_facts[1]", required: true}]
+      missing_context: []
+
+  - id: two_structures
+    family: supplied_facts
+    reply_shape: "two values on the one single-value label axis (seven of the 165 replies saved on 29 November 2026)"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "Nobody: Absolutely nobody: The app: rate us."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip."]}
+    expect:
+      comic_reading: supported
+      mechanisms_any: [incongruity]
+      context_kinds: [provided_fact]
+      facts: ["0"]
+      notes: ["i1: label structure ['dialogue'] dropped: the axis takes one value, and meme_caption came first"]
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: supported_inference, evidence: [{segment_id: l1, quote: "Absolutely nobody"}]}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: An app asks for a rating that nobody asked it to ask for.
+          supported_reading: The request arrives where there was no conversation.
+          labels_by_axis: {mechanism: [incongruity], structure: [meme_caption, dialogue]}
+          target: {subject: rating prompts, target: convention}
+          evidence: [{segment_id: l1, quote: "The app: rate us."}]
+          context_claims: [{claim: The line is read on screen, source_kind: provided_fact, source_ref: "0"}]
+      missing_context: []
+
+  - id: fact_past_the_end
+    family: supplied_facts_refused
+    reply_shape: "a path to a fact that was never supplied"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "The lift is out of order, again."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip."]}
+    expect: {refused: "i1: provided_fact claim does not cite a supplied fact index"}
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: not_established}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: The lift is broken once more.
+          supported_reading: The comma carries the complaint.
+          labels_by_axis: {mechanism: [understatement], structure: [one_liner], target: [situation]}
+          evidence: [{segment_id: l1, quote: ", again"}]
+          context_claims: [{claim: The lift broke three times that week, source_kind: provided_fact, source_ref: "provided_facts[1]"}]
+      missing_context: []
+
+  - id: no_fact_named_out_of_two
+    family: supplied_facts_refused
+    reply_shape: "a provided_fact claim with no source_ref, and two facts it could mean"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "Quick call, he said. It has a lunch break."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip.", "The call lasted five hours."]}
+    expect: {refused: "i1: provided_fact claim does not cite a supplied fact index"}
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: not_established}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: A call described as quick is long enough to need lunch.
+          supported_reading: The lunch break undoes the word quick.
+          labels_by_axis: {mechanism: [reversal], structure: [one_liner]}
+          evidence: [{segment_id: l1, quote: "It has a lunch break"}]
+          context_claims: [{claim: The call was long, source_kind: provided_fact}]
+      missing_context: []
+
+  - id: fact_cited_but_quote_invented
+    family: supplied_facts_refused
+    reply_shape: "a sound citation beside a quote that is not in the text"
+    request:
+      segments: [{segment_id: l1, sequence: 0, text: "My calendar has booked a holiday from me."}]
+      context: {provided_facts: ["This is the on-screen line of a short clip."]}
+    expect: {refused: "i1: invalid evidence (l1): quote not found verbatim in segment; a comic reading without any evidence span"}
+    fixture_response:
+      comic_reading: supported
+      humour_attempt: {status: not_established}
+      interpretations:
+        - id: i1
+          is_main: true
+          literal_reading: A calendar entry shows a holiday.
+          supported_reading: The calendar is the one that needs a rest.
+          labels_by_axis: {mechanism: [personification], structure: [one_liner]}
+          evidence: [{segment_id: l1, quote: "My calendar has booked a holiday for me"}]
+          context_claims: [{claim: The line is read on screen, source_kind: provided_fact, source_ref: "provided_facts[0]"}]
+      missing_context: []

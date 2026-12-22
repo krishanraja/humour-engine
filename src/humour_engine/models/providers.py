@@ -20,6 +20,7 @@ from typing import Protocol
 
 import yaml
 
+from humour_engine.analysis.candidate import Candidate, Critique
 from humour_engine.analysis.text import sha
 from humour_engine.contracts.analysis import AnalysisMode
 
@@ -359,6 +360,17 @@ def _json_object_in(text: str):
     return json.loads(t[a : b + 1])
 
 
+# What the engine reads each tool's reply into. The schema a tool shows the model says more than this (label
+# values, the form of a citation), and those are for validate_candidate to judge, one interpretation at a time:
+# held to them here, one label too many would cost the whole reply.
+REPLY_CONTRACTS = {"submit_analysis": Candidate, "submit_critique": Critique}
+
+
+def _reply_schema(tool: dict) -> dict:
+    contract = REPLY_CONTRACTS.get(tool["name"])
+    return contract.model_json_schema() if contract else tool["input_schema"]
+
+
 def schema_problems(payload, schema: dict) -> list[str]:
     """Where `payload` breaks `schema`. Unknown keys are left to the engine, which drops them
     (candidate.prune_unknown_keys), so additionalProperties errors are not counted here."""
@@ -483,7 +495,7 @@ class ClaudeCodeProvider:
                 payload = _json_object_in(raw or "")
             except (ValueError, json.JSONDecodeError) as e:
                 raise ProviderSchemaError("the reply was not a JSON object", [str(e)], raw) from e
-        problems = schema_problems(payload, tool["input_schema"])
+        problems = schema_problems(payload, _reply_schema(tool))
         if problems:
             raise ProviderSchemaError(f"the reply broke the tool schema in {len(problems)} places", problems, raw)
         return ProviderResponse(

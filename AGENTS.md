@@ -25,7 +25,7 @@ The fleet's one definition of humour: its ontology, pattern cards, prompts and v
 3. **No claims about people.** Social function describes the exchange, never a speaker's personality or state of mind.
 4. **No spend without approval.** Live inference (`evals/protocols/live_run_plan.json`) runs only after Krish approves that run, with the key supplied outside the repository. CI is offline and holds no secret.
 5. **A prompt change ships with its hash.** Changing a published prompt means adding its new hash to Control Center's `HUMOUR_PROMPTS` in the same change.
-6. **Pull requests merge themselves on green CI** (`.github/workflows/auto-merge.yml`, by the rule in `.github/scripts/auto-merge-pick.jq`), and the weekly branch sweep (`.github/workflows/branch-sweep.yml`) is the canonical ai-harness copy, byte for byte.
+6. **Pull requests merge themselves on green CI** (`.github/workflows/auto-merge.yml`, by the rule in `.github/scripts/auto-merge-pick.jq`; one labelled `keep` waits for Krish), and the weekly branch sweep (`.github/workflows/branch-sweep.yml`) is the canonical ai-harness copy, byte for byte.
 7. **Voice.** Plain English, no em dashes, no hype.
 
 ## Checks before pushing

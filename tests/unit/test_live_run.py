@@ -125,8 +125,13 @@ def test_the_packet_on_main_is_the_saved_report_and_hides_which_system_spoke():
     assert re.sub(r"\[[xX ]\]", "[ ]", (SAVED.parent / f"{SAVED.stem}-judging.md").read_text()) == packet
     assert json.loads((SAVED.parent / f"{SAVED.stem}-judging-key.json").read_text()) == key
     # Only two of the three systems fill the mechanism field or mark a main reading, and each fails in its own words.
-    for tell in ("Mechanism:", "(main)", "none given", "interpretation_rejected", "status failed", "rephrase", "isarc"):
+    # The systems quote evidence and give a separate reason unequally often, so neither has a line of its own.
+    for tell in ("- Evidence:", "Why:", "Mechanism:", "(main)", "none given", "interpretation_rejected", "status failed", "rephrase", "isarc"):
         assert tell not in packet, tell
+    for block in re.split(r"(?m)^### ", packet)[1:]:
+        said = block.split("\n\n", 2)[1].splitlines()
+        assert said == [NO_READING] or (said[0].startswith("Verdict: ") and said[1:]
+                                        and all(ln.startswith("- Reading: ") for ln in said[1:])), said
     readings = read_packet(packet)
     assert len(readings) == 165 and sum(a is None for a in readings.values()) == packet.count(NO_READING) == 13
     assert packet.count("Right mechanism: [ ] yes [ ] partly [ ] no") == 152

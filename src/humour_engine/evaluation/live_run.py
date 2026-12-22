@@ -260,17 +260,17 @@ def _report(plan, provider, counter, cap, rows, latencies, stopped, started) -> 
 
 def _summary_line(row: dict) -> str:
     """What the judge reads. Nothing here may tell one system from another: only two of the three fill the mechanism
-    field and mark a main reading the same way, and each fails with its own error codes, so none of those is shown."""
+    field and mark a main reading the same way, and each fails with its own error codes, so none of those is shown.
+    The evidence quotes stay in the report: the systems return them in different numbers, and each is a piece of the
+    text printed above it. The reasoning joins its reading without a heading of its own, because the systems give one
+    unequally often. How much a system wrote still shows (docs/limitations.md)."""
     res = row["result"]
     if res.get("comic_reading") is None:
         return NO_READING
     lines = [f"Verdict: {res['comic_reading']}"]
     for i in res.get("interpretations") or []:
-        lines.append(f"- Reading: {i.get('supported_reading') or i.get('literal_reading')}")
-        if i.get("connecting_logic"):
-            lines.append(f"  Why: {i['connecting_logic']}")
-    for e in (res.get("evidence") or [])[:6]:
-        lines.append(f"- Evidence: \"{e.get('exact_text', '')}\"")
+        parts = [i.get("supported_reading") or i.get("literal_reading"), i.get("connecting_logic")]
+        lines.append("- Reading: " + " ".join(" ".join(str(p).split()) for p in parts if p))
     return "\n".join(lines)
 
 
@@ -297,7 +297,8 @@ def judging_packet(report: dict, seed: int = 1222) -> tuple[str, dict]:
         f"# Live run {report['started'][:10]}: human judging packet",
         "",
         "Each item shows a text, then up to three readings labelled A, B and C. The labels are shuffled per item and the",
-        "key is in a separate file, so open it only after judging. Put an x in one box for each question:",
+        "key is in a separate file. The key and the saved report both name the systems, so open neither until you have",
+        "judged. Readings differ in length, and length is not a sign of being right. Put an x in one box for each question:",
         "",
         "1. **Right mechanism.** Does the reading explain correctly how the humour works? When the text is not funny,",
         "   the right answer is a reading that says so. Judge the explanation, not whether the joke is good.",

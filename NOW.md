@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/humour-engine
 product: humour-engine (the fleet's one definition of humour)
-as_of: 2026-12-22
+as_of: 2026-12-23
 head: abbf5b0
 lifecycle: building
 production_url: none
@@ -22,10 +22,11 @@ The fleet's one definition of humour: ontology, pattern cards, prompts and valid
 
 It is for the fleet's content and growth engines and Krish's own sessions, not a buyer. It tells them why a line lands, on which words and with what context, before a stranger sees it. What it can show a Mindmake buyer, once judged: whether a written definition beats a plain prompt, measured by a person.
 
-## Where it is right now (as of 2026-12-22)
+## Where it is right now (as of 2026-12-23)
 
 <!-- north-star-state {"week_of":null,"week_target":null,"current":null,"current_as_of":null,"current_source":"evals/ human evaluation of the bounded live run","urgency":4,"urgency_reason":"not measured yet"} --> **North Star number: U4, far behind.** Human-judged mechanism accuracy on the sealed family-grouped set: the engine minus the plain-prompt baseline: not measured yet, on the way to 10 percentage points by 22 February 2027. Measuring it is the first job.
 
+- A caller can tell a line that works from one that needs explaining again. content-engine treats anything in `missing_context` as "needs explaining", but the tool schema described the field only as a list of strings, so replies filled it with whatever they had not been told ("speaker, setting and audience"). All 38 line readings made for three of its boards said "needs explaining", the four memes its own runs had read among them; in the 29 November live run 114 of 128 supported readings had the field filled. The schema now says the field is only for what the audience needs and has not been told, and that the rest goes in `limitations`. Nothing empties the list, and no published prompt, card, contract or caller rule changed. Tried through Control Center on ten lines on 23 December: both lines that had been wrongly flagged now pass, a third that works passes, and five of the seven meant to need explaining are still flagged (an insider reference, two bare remarks, and two lines that strangers had said they could not follow). The other two were a joke about an unnamed colleague, read as working, and a flat sum, read as ambiguous. (2026-12-23)
 - A caller that supplies facts no longer loses good readings to the form of a citation. content-engine supplies one with every read, and the validator threw a whole reading away when the reply cited it as `provided_facts[0]`, named no number, or put a target or a second structure among the labels. Eight of its real replies, saved and checked offline, went from 5 usable to 8. The 165 replies of the live run would go from 152 to 159; its saved report and judging packet are untouched. A fact that was not supplied and a quote that is not in the text are still refused. The tool schema now lists the label values and says how to cite. No published prompt, card or contract changed. (2026-12-22)
 - A green pull request labelled `keep` no longer merges itself here. Until today `auto-merge.yml` never read labels, so one Krish had labelled to wait would have merged as soon as its checks passed. The label counts in any letter case, and it is read again just before the merge. No prompt, card or contract changed. (2026-12-22)
 - The tracked `build/` folder is gone and ignored. It held 53 copies made on 17 November, and five of them differed from `src`. Installing from a checkout could put those old copies in place of `src`, depending only on file times. Nothing in this repository read it. No prompt, card or contract changed, and the live run's packet is untouched. (2026-12-22)
@@ -37,6 +38,7 @@ It is for the fleet's content and growth engines and Krish's own sessions, not a
 
 ## What changed recently
 
+- 2026-12-23 `src/humour_engine/analysis/prompt.py` (`missing_context` and `limitations` descriptions), its tests, README and architecture.
 - 2026-12-22 The packet no longer lists evidence quotes or gives the reasoning a line of its own, because the systems used them unequally and that hinted at which one spoke. Both stay in the saved report. The packet was rebuilt with no model call, before anyone had marked it.
 - 2026-12-22 The packet never asked about the mechanism, and it printed a mechanism field that the plain system never fills, a main-reading mark, error codes and item names that said which text was the neutral one. All of them are gone, the items and labels are shuffled afresh, and both files were rebuilt from the saved report with no model call.
 - 2026-12-21 Documentation checked against the code and the live run's report. The README, model card and limitations no longer say real inference has not run. This file takes the steward's shape, and older entries moved to [docs/history/LOG.md](docs/history/LOG.md).
@@ -46,8 +48,8 @@ It is for the fleet's content and growth engines and Krish's own sessions, not a
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-22): Krish, or a judge they name who did not build the engine, fills in `evals/reports/live-run-2026-11-29-judging.md` without opening the key or the saved report, then a session runs `humour evaluate score-judging`. Proof: the command prints a value and an interval in place of "no reading".
-- North Star check (2026-12-22): recalibration proposed. The metric names the sealed family-grouped set, but the live run read 55 other items; Krish says whether those count as the set, or a sealed set is registered and run.
+- Next (2026-12-23): Krish, or a judge they name who did not build the engine, fills in `evals/reports/live-run-2026-11-29-judging.md` without opening the key or the saved report, then a session runs `humour evaluate score-judging`. Proof: the command prints a value and an interval in place of "no reading".
+- North Star check (2026-12-23): holds.
 - Waiting on Krish: a yes to a docs steward run here every night (issue 15), because each run is a model run. No session installs it before that yes. After it, a session copies ai-harness `docs/steward/caller-workflow.yml` to `.github/workflows/docs-steward.yml`. The secret it reads was set here for the live run on 29 November; whether it is still set is unverified. Until then, a session that changes this repository keeps these documents current.
 - Hold: do not start the `Live run` workflow again. A new run needs Krish's approval, a new plan and a new file name.
 

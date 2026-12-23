@@ -25,7 +25,8 @@ AnalysisRequest (strict schema)
   -> choose provider: allowlist + allow_external_inference; empty allowlist = no inference
   -> retrieve cards (lexical; excludes the analysed item and any held-out blocklist)
   -> build prompt (one builder; material JSON-encoded inside <material>; system prompt fixed; the tool schema
-     lists each label axis with its values and says how to cite a supplied fact or an earlier turn)
+     lists each label axis with its values, says how to cite a supplied fact or an earlier turn, and says
+     what belongs in missing_context and what in limitations)
   -> BudgetLedger.reserve -> provider call -> settle actual usage
   -> prune_unknown_keys: keys the schema does not name are dropped and named in limitations
   -> Candidate (strict) -> one repair call only if budget remains

@@ -191,6 +191,26 @@ def test_schema_asks_where_a_claim_about_the_request_comes_from():
     assert "counting from 0" in fact["properties"]["source_ref"]["description"]
 
 
+def test_schema_says_what_missing_context_is_for():
+    """Callers read anything in missing_context as "this does not work on its own". While the schema said only "a list
+    of strings", replies used it for whatever they had not been told ("speaker, setting and audience") on nearly every
+    line, the ones that worked included, so every line a caller checked came back as one that needs explaining."""
+    fields = _schema()["properties"]
+    missing, limits = fields["missing_context"], fields["limitations"]
+    assert missing["type"] == limits["type"] == "array" and missing["items"] == {"type": "string"}
+    assert "before this reading works" in missing["description"] and "Empty when the text works" in missing["description"]
+    assert "go in limitations" in missing["description"] and "not told" in limits["description"]
+
+
+@pytest.mark.parametrize("missing", [[], ["Who Dave is, which the joke turns on."]])
+def test_what_a_reply_says_is_missing_reaches_the_caller_as_it_was_said(scripted, missing):
+    # the description asks for less; nothing here empties the list, so a line that does need explaining still says so
+    note = "The speaker is not named; the reading does not depend on it."
+    _, deps = scripted({**good_payload(), "missing_context": missing, "limitations": [note]})
+    res = analyse(make_request(), deps)
+    assert res.missing_context == missing and note in res.limitations
+
+
 def test_schema_is_what_control_center_takes():
     """Control Center's humour route takes these three keys and no other, a description of up to 500 characters and
     a schema of up to 30,000. The model's own API refuses a schema whose top level is a choice."""

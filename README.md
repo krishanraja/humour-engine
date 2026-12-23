@@ -242,6 +242,7 @@ Rules for consumers:
 | Interpretations citing missing evidence, off-ontology labels, unobserved audio or video, invented intent or personality claims are rejected visibly, and nothing from them leaks into the result | `analysis/validate.py` |
 | A slip of form does not cost a grounded reading: `provided_facts[0]`, `#0` and `0` all cite the first supplied fact; a claim that names none is read as the only fact, when only one was supplied; a `target` label or a second value on a one-value axis is dropped alone. What was dropped or filled in is named in `limitations`. A fact that was not supplied is still refused | `analysis/validate.py` |
 | The tool schema tells the model each label axis with its allowed values, and how to cite a supplied fact or an earlier turn, before it answers | `analysis/prompt.py` |
+| It also says what `missing_context` is for: only what the described audience needs and has not been told. What the reply merely does not know (who is speaking, whether it happened) goes in `limitations`, so a caller can read anything in `missing_context` as "this does not work on its own" | `analysis/prompt.py` |
 | Fixture output is always labelled and only answers its registered inputs | `models/providers.py` |
 | External inference runs only when the request allowlists a provider and sets `allow_external_inference` | `analysis/core.py` |
 | Every model call (initial, repair, critic, counterfactual, compare branches) reserves budget first; one shared ledger per comparison; server-side call clamp | `operations/budget.py` |

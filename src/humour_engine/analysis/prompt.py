@@ -117,6 +117,17 @@ def _claim_schema(claim: dict) -> dict:
     return {"anyOf": [shape([k], cite) for k, cite in CITED_KINDS.items()] + [shape(others)]}
 
 
+# A caller reads anything in missing_context as "this does not work on its own". The contract says only "a list of
+# strings", so models listed whatever they had not been told, on lines that worked as much as on lines that did not.
+MISSING_CONTEXT = (
+    "What the audience described would have to be told, and is not told here, before this reading works: one item for "
+    "each. Empty when the text works for them as it stands. This is not a list of what you do not know: who is speaking, "
+    "the setting, the tone, the source, or whether it really happened go in limitations, unless the reading fails or "
+    "changes without them."
+)
+LIMITATIONS = "Caveats about this analysis, including what you were not told that the reading does not depend on."
+
+
 def candidate_tool_schema() -> dict:
     """The forced tool: the `Candidate` contract, with what the validator will hold the reply to written into it.
 
@@ -129,6 +140,8 @@ def candidate_tool_schema() -> dict:
     defs = schema["$defs"]
     defs["CandidateInterpretation"]["properties"]["labels_by_axis"] = _labels_schema(load_taxonomy())
     defs["ContextClaim"] = _claim_schema(defs["ContextClaim"])
+    schema["properties"]["missing_context"]["description"] = MISSING_CONTEXT
+    schema["properties"]["limitations"]["description"] = LIMITATIONS
     return {"name": "submit_analysis", "description": "Submit the structured analysis.", "input_schema": schema}
 
 

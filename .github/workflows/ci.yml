@@ -1,6 +1,6 @@
 name: CI
 
-# The checks on every pull request and on main: lint and the tests, offline and
+# The checks on every pull request and on main: the quality manual, lint and the tests, offline and
 # with no secret (the engine's live runs are never part of CI).
 # auto-merge.yml merges a pull request of ours when this is green.
 
@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node scripts/check-quality-manual.mjs --self-test
+      - run: node scripts/check-quality-manual.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

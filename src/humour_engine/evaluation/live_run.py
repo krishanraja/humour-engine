@@ -20,6 +20,7 @@ import random
 import re
 import statistics
 import time
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -123,6 +124,18 @@ def _pct(xs: list[int], p: float) -> int | None:
     return s[min(len(s) - 1, max(0, round(p * (len(s) - 1))))]
 
 
+def _answers(rows: list[dict]) -> tuple[dict, list[str]]:
+    """How often each answer was given, and the fields where 9 readings in 10 or more gave the same one (from 20
+    readings up). A field like that tells a caller nothing, whether or not each answer is right."""
+    read = [r for r in rows if r["comic_reading"]]
+    said = {
+        "comic_reading": Counter(r["comic_reading"] for r in read),
+        "missing_context_filled": Counter("yes" if r["result"]["missing_context"] else "no" for r in read),
+    }
+    alike = [name for name, c in said.items() if len(read) >= 20 and max(c.values()) >= 0.9 * len(read)]
+    return {name: dict(sorted(c.items(), reverse=True)) for name, c in said.items()}, alike
+
+
 def signals(rows: list[dict], latencies: dict[str, list[int]]) -> dict:
     out = {}
     for sysname in SYSTEMS:
@@ -135,11 +148,14 @@ def signals(rows: list[dict], latencies: dict[str, list[int]]) -> dict:
         failed = sum(1 for r in rs if r["schema_failed"])
         first_failed = sum(1 for r in rs if r["schema_failed"] or r["repairs"] > 0)
         lat = latencies.get(sysname, [])
+        answers, one_answer = _answers(rs)
         out[sysname] = {
             "items_run": len(rs),
             "calls": calls,
             "rephrase_not_supported": {"n": len(reph), "not_supported": sum(1 for r in reph if r["comic_reading"] == "not_supported")},
             "sarcastic_supported": {"n": len(sarc), "supported": sum(1 for r in sarc if r["comic_reading"] == "supported")},
+            "answers": answers,
+            "one_answer": one_answer,
             "valid_span_rate": (valid / proposed) if proposed else None,
             "spans": {"proposed": proposed, "valid": valid},
             "schema_failure_rate_first_call": (first_failed / len(rs)) if rs else None,

@@ -7,7 +7,8 @@ attribution, audience preference and operational reliability. There is no compos
 
 `pytest` covers schema validity, evidence resolution, Unicode offsets, label mappings, registry enforcement,
 split integrity, retrieval leakage, injection, isolation, budgets, recovery and interface equivalence.
-`humour evaluate diagnostics --fixture` runs the fixture pack. Passing these proves implementation behaviour
+`humour evaluate diagnostics --fixture` runs the fixture pack. `tests/unit/test_saved_replies.py` puts the live run's 165
+saved replies through the current validator, so a change that loses a reading fails. Passing these proves implementation behaviour
 only, not comprehension.
 
 ## 2. Style classification (measured)

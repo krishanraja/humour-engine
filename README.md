@@ -373,10 +373,12 @@ The ontology is shared infrastructure, so changes to it are deliberate:
 2. Run `python3 -m pytest -q`. Release validation rejects undefined values, unknown axes and cards without examples.
 3. Run `humour schemas` and commit the regenerated `schemas/`.
 4. Bump `CONTRACT_VERSION` in `concept.py`: minor for additions, major for renames or removals. Consumers
-   pin a commit, so nothing changes under them until they upgrade.
+   pin a commit, so nothing changes under them until they upgrade. The exception is internal-auditor, which installs
+   the latest main for each weekly run.
 
-Changing what a model is told (a prompt or a tool schema in `src/humour_engine/analysis/prompt.py`) raises the engine version
-in `src/humour_engine/__init__.py` and `pyproject.toml`; `tests/unit/test_engine_version.py` holds that.
+Changing what a model is told (a prompt or a tool schema in `src/humour_engine/analysis/prompt.py`, the ontology's values, or a
+card's definition and evidence lists) raises the engine version in `src/humour_engine/__init__.py` and `pyproject.toml`;
+`tests/unit/test_engine_version.py` holds that.
 
 Stylistic preferences never go through this process. If a change reads like "we prefer…" or "our brand
 avoids…", it belongs in the consuming engine.

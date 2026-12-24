@@ -2,7 +2,7 @@
 
 **What this repository makes.** Readings of a line: whether it can be taken as a joke, what makes it one, which words carry it, and what a stranger would need to be told. Content and growth engines ask for one before a funny line goes out.
 
-**What 11 out of 10 means.** A person who did not build the engine marks the 152 blinded readings of 29 November, and the engine explains the joke correctly on at least 10 points more of the 55 texts than a plain prompt does, with the 95% interval above zero. The same person marks real callers' lines as "needs explaining" or "works alone", and the engine agrees on at least 9 in 10 of each kind. The first bar is Krish's ([North Star](NORTH_STAR.md)). The second is a proposal.
+**What 11 out of 10 means.** A person who did not build the engine marks the 152 blinded readings of 29 November, and the share of the 55 texts the engine explains correctly is at least 10 points higher than a plain prompt's, with the 95% interval above zero. The same person marks real callers' lines as "needs explaining" or "works alone", and the engine agrees on at least 9 in 10 of each kind. The first bar is Krish's ([North Star](NORTH_STAR.md)). The second is a proposal.
 
 **Where it stands, 24 December 2026.** Unproven. No reading has been marked by a person. The one signal the run gives without a judge goes against the engine: of 20 tweets their authors meant as sarcasm, it reads 13 as humorous under today's rules (10 on the day) and the plain prompt reads 16. That counts verdicts and says nothing about whether the explanation was right.
 
@@ -30,7 +30,7 @@ This repository is public. A caller's unpublished line, or what a named person t
 
 ### "Needs explaining"
 
-- **Bar.** `missing_context` is empty when the described audience can follow the line alone, and names what they lack when they cannot. All four callers in the fleet treat anything in it as a line that needs explaining (their code, 24 December).
+- **Bar.** `missing_context` is empty when the described audience can follow the line alone, and names what they lack when they cannot. content-engine, growth-full-time, growth-heartside and growth-makeyourmindup install this package at a fixed commit, and each treats anything in the field as a line that needs explaining (their code, 24 December).
 - **Good.** 23 December, ten lines through Control Center: two lines that had been wrongly flagged passed, and an insider reference was still flagged ([NOW.md](../NOW.md)).
 - **Bad.** The committee line above came back with "Speaker, setting and audience" missing. All 38 line readings for three of content-engine's boards were flagged the same way, so no line could pass (099ac5b).
 - **Check.** Blocks the merge: `pytest -q` runs `tests/unit/test_supplied_facts.py`, which holds the instruction, and `tests/unit/test_saved_replies.py`, which holds that a run's own signals name a field that gives one answer. Neither knows what today's model does with the instruction.
@@ -47,7 +47,7 @@ This repository is public. A caller's unpublished line, or what a named person t
 - **Check.** Blocks the merge: `pytest -q` runs `tests/unit/test_saved_replies.py`, `tests/unit/test_supplied_facts.py` and `tests/unit/test_evidence_and_guards.py`. The first puts all 165 replies of the live run through the current rules and then again with an invented quote in each. The guards match common phrases and miss a paraphrase.
 - **Judge.** None needed for quotes, which are compared character by character. Whether a quote supports the claim beside it is the packet's third question.
 - **Last result.** 24 December: 159 of 165 replies usable, 152 on the day of the run. All 152 readings are refused once their quotes are invented.
-- **Raise it.** Let the guard pass "eye-roll emoji" when the emoji is in the text: three of the six replies still refused fail on that alone. Then let a reply say that no tone of voice was given. Raise `USABLE` in `tests/unit/test_saved_replies.py` with the change.
+- **Raise it.** Let the guard pass "eye-roll emoji" when the emoji is in the text: three of the six replies still refused fail on that alone, so `USABLE` in `tests/unit/test_saved_replies.py` goes from 159 to 162. The other three claim an earlier turn or an image nobody supplied. Refusing them is right.
 - **Stop when.** Every refusal left is for something the reply made up.
 
 ### The judging packet and its score
@@ -77,7 +77,7 @@ This repository is public. A caller's unpublished line, or what a named person t
 - **Bar.** The prompts Control Center accepts are the ones published here, and a result says which wording made it.
 - **Good.** The schema lists every label the validator accepts, so a reply is not refused for a word nobody gave it (f23129a).
 - **Bad.** 22 and 23 December: the tool schema was rewritten twice, and results from before and after carry the same prompt and engine versions.
-- **Check.** Blocks the merge: `pytest -q` runs `tests/unit/test_engine_version.py` and `tests/unit/test_controlcenter_provider.py`. New words need a new engine version, and a new system prompt needs its hash in `schemas/prompt_hashes.json`. Neither test says the new words are better.
+- **Check.** Blocks the merge: `pytest -q` runs `tests/unit/test_engine_version.py` and `tests/unit/test_controlcenter_provider.py`. New words in a prompt, a tool schema, the ontology or a pattern card need a new engine version, and a new system prompt needs its hash in `schemas/prompt_hashes.json`. Neither test says the new words are better.
 - **Judge.** The marked packet, once there is one.
 - **Last result.** Engine 0.2.0, 24 December. System prompts unchanged since 17 November.
 - **Raise it.** After the packet is marked, run a new wording on the same 55 texts. That is up to 110 model calls for one system and needs Krish's yes and a new plan.
@@ -86,13 +86,13 @@ This repository is public. A caller's unpublished line, or what a named person t
 ### The ways in
 
 - **Bar.** Python, the command line, HTTP and MCP give the same answer to the same request, and a call that failed never carries a verdict.
-- **Good.** content-engine and three growth engines call it through Control Center and hold no model key.
-- **Bad.** 24 December: the three growth engines still install f23129a, from before "needs explaining" was repaired, and all three flag any line with something in `missing_context`.
+- **Good.** Every caller goes through Control Center and holds no model key. Four install the package at a fixed commit. internal-auditor installs the latest main for each weekly run. growth-mindmake and growth-legibility install nothing: they send the plain prompt with a copy of the reply format, so the validator here never sees their answers.
+- **Bad.** 24 December: growth-full-time, growth-heartside and growth-makeyourmindup still install f23129a, from before "needs explaining" was repaired. The copy in growth-mindmake and growth-legibility is older still, but neither reads that field.
 - **Check.** Blocks the merge: `pytest -q` runs `tests/integration/test_interfaces.py`, `tests/unit/test_contracts.py` and `tests/unit/test_packaging.py`. Nothing here can see which version a caller installs.
 - **Judge.** The caller, whose own checks treat "unavailable" as no pass.
 - **Last result.** 24 December: all pass. What callers asked and got: read live, Control Center's usage meter.
-- **Raise it.** Move the three growth engines to the current commit, each by a pull request in its own repository.
-- **Stop when.** Every caller is on a commit from 23 December or later.
+- **Raise it.** Move those three growth engines to the current commit, each by a pull request in its own repository.
+- **Stop when.** Every caller that installs the package is on a commit from 23 December or later.
 
 ### Comparing versions, and taste profiles
 
@@ -114,7 +114,7 @@ This repository is public. A caller's unpublished line, or what a named person t
 3. Run `ruff check .` and `pytest -q`. Both are offline and free.
 4. If `tests/unit/test_saved_replies.py` goes red, a reading that got through is now lost. Say in the pull request which one and why that is right, or put it back.
 5. To see what a model really does, a caller asks through Control Center: a paid call each. The `Live run` workflow stays shut until Krish approves a new plan.
-6. Callers install a commit, so nothing changes for them until each moves. Move them, then write the reading back here.
+6. A merge reaches internal-auditor at its next weekly run. Every other caller stays on its commit until it is moved. Move them, then write the reading back here.
 
 ## Focus on
 
@@ -150,6 +150,6 @@ This repository is public. A caller's unpublished line, or what a named person t
 
 - **Krish:** mark the packet, or name who will. Whether these 55 texts count for the North Star, which names a sealed set, is also his to say.
 - **Krish:** 20 paid calls on callers' lines, to see whether "needs explaining" now passes everything.
-- **A session in each growth engine:** move its pinned commit past 23 December.
+- **A session in growth-full-time, growth-heartside and growth-makeyourmindup:** move the pinned commit to 23 December or later.
 - **A session here:** the emoji guard, described under The reply contract. It gives callers readings they are refused today.
 - **Built and not reachable:** the local style classifier. Its model file is not in the repository, so the style and attribution tasks answer "unsupported" until somebody rebuilds it ([runbook](operator_runbook.md)). It scored macro-F1 0.602 on 202 sealed texts and does not measure whether a joke is understood.

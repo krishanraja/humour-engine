@@ -58,7 +58,8 @@ new plan and a new stem. The workflow is started by hand in GitHub Actions (inpu
 - stops hard at the plan's `max_calls`, and after five Claude Code failures in a row (a usage limit or a lost
   login) rather than spend calls on certain failures;
 - writes `evals/reports/live-run-2026-11-29.json` after every output (every output, raw payloads, and the
-  mechanical signals: rephrases read not_supported, valid-span rate, schema failure rate on the first call and
+  mechanical signals: rephrases read not_supported, how often each answer was given and any field where 9 readings in 10
+  gave the same one (both since 2026-12-24, so not in the saved report), valid-span rate, schema failure rate on the first call and
   after repair, p50 and p95 latency), `live-run-2026-11-29-judging.md` (system names hidden behind A, B and C,
   shuffled per item) and `live-run-2026-11-29-judging-key.json` (the key, opened only after judging; `humour evaluate
   score-judging` reads both, `docs/evaluation_protocol.md` section 3);

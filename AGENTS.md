@@ -12,7 +12,7 @@ This repository's North Star is [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md): huma
 
 **The outcome is a judged reading that beats a plain prompt.** New cards, prompts and callers count when they help a person agree with the engine's reasons, or help measure it. Start from the `Next` line in `NOW.md`, and finish it or say what stopped you.
 
-Read `NOW.md` first, then `README.md` and `docs/operator_runbook.md`. Before a session that changed the repository ends, write `now-notes/YYYY-MM-DD-<slug>.md` with `Status:`, `Next:` and a dated North Star check line. The closeout fold (`.github/workflows/now-cap.yml`) writes it into `NOW.md` once it reaches main, so a pull request never edits `NOW.md` itself.
+Read `NOW.md` first, then `README.md` and `docs/operator_runbook.md`. Read `docs/QUALITY_MANUAL.md` before you change or judge any part: it says what good means there, what checks it and how to raise it. Before a session that changed the repository ends, write `now-notes/YYYY-MM-DD-<slug>.md` with `Status:`, `Next:` and a dated North Star check line. The closeout fold (`.github/workflows/now-cap.yml`) writes it into `NOW.md` once it reaches main, so a pull request never edits `NOW.md` itself.
 
 ## What this repository is
 

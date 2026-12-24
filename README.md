@@ -257,8 +257,8 @@ minor version and breaking changes bump the major version.
 
 ```text
 local implementation:           complete (text and conversation)
-offline contract checks:        pass (226 tests, 1 skipped; 15/15 fixture diagnostics)
-real inference:                 ran once for evaluation, 2026-11-29 (Claude Code route; 165 calls, 13 outputs refused)
+offline contract checks:        pass (2026-12-24: 234 tests, 1 skipped; 15/15 fixture diagnostics)
+real inference:                 ran once for evaluation, 2026-11-29 (Claude Code route; 165 calls, 13 outputs refused; 6 under the rules of 2026-12-24)
 dataset reuse:                  S01, S02, S06 active; S03 dormant; S04, S05 reference only
 classifier reproduction:        independent re-implementation measured; not a reproduction of the papers
 human comprehension evaluation: pending (the live run is saved; nobody has judged it)
@@ -280,7 +280,8 @@ on a sealed, family-grouped test of 202 texts:
 
 Hierarchical minus single: +0.013, 95% CI [-0.015, 0.043], so no demonstrated gain. Details are in
 `evals/reports/style-mk5-v1.md`. This classifier predicts one dataset's social-function labels and is not a
-comprehension measure.
+comprehension measure. "Deployed" means it is the variant the code loads: the model file is not in this repository, so
+`styles` and `attribution` answer `unsupported` until `humour evaluate style` rebuilds it.
 
 The first comprehension measure needs a person, not more model calls. The bounded live run Krish approved ran on
 2026-11-29 on their subscription: a plain prompt, the ontology prompt and the full engine on identical inputs, the
@@ -320,7 +321,7 @@ python3 -m pytest -q
 ```
 
 Other commands: `humour compare`, `humour serve`, `humour mcp`, `humour schemas`, `humour sources audit`,
-`humour evaluate style`, `humour evaluate plan-live`, `humour live-run`, `humour profile build|evaluate`,
+`humour evaluate style|plan-live|judging-packet|score-judging`, `humour live-run`, `humour profile build|evaluate`,
 `humour annotate export|agreement`. The full operator guide is `docs/operator_runbook.md`.
 
 | Mode | What runs | Semantic capability |
@@ -343,11 +344,25 @@ Other commands: `humour compare`, `humour serve`, `humour mcp`, `humour schemas`
 | `src/humour_engine/taxonomy/` | loads the knowledge files and runs release validation |
 | `schemas/` | generated JSON Schemas and `ontology.json` |
 | `sources/` | provenance registry and source audit |
-| `data/fixtures/` | diagnostic cases (synthetic, unreviewed) |
+| `data/fixtures/` | diagnostic cases and supplied-fact cases (synthetic, unreviewed) |
 | `evals/` | protocols, sealed split manifest, rubrics, reports, test ledger |
-| `docs/` | architecture, data card, model card, evaluation protocol, runbook, limitations, North Star, dated history |
+| `docs/` | the documents listed below, and `docs/history/` for dated records |
+| `scripts/` | the check on the quality manual |
 | `NOW.md`, `now-notes/` | where the repository stands; closeout notes the fold writes into `NOW.md` on main |
-| `.github/` | CI (ruff and pytest, offline), auto-merge, the closeout fold, the weekly branch sweep |
+| `.github/` | CI (the manual check, ruff and pytest, offline), auto-merge, the closeout fold, the weekly branch sweep, the live run |
+
+| Document | Read it for |
+|---|---|
+| [NOW.md](NOW.md) | where the repository stands and what is next |
+| [North Star](docs/NORTH_STAR.md) | the number and its deadline |
+| [Quality manual](docs/QUALITY_MANUAL.md) | before you change or judge any part: what good means there, what checks it, how to raise it |
+| [Architecture](docs/architecture.md) | the request path and the modules |
+| [Operator runbook](docs/operator_runbook.md) | how to run it, and every environment variable |
+| [Evaluation protocol](docs/evaluation_protocol.md) | how a reading is judged |
+| [Annotation guide](evals/protocols/annotation_guide.md) and [rubric](evals/rubrics/essential_elements.md) | what a person marks, and how |
+| [Limitations](docs/limitations.md) | what not to claim |
+| [Model card](docs/model_card.md) and [data card](docs/data_card.md) | what runs, what it was trained on, what was measured |
+| [Source audit](sources/source_audit.md) | where the outside material came from |
 
 ## 10. Changing the definition
 
@@ -359,6 +374,9 @@ The ontology is shared infrastructure, so changes to it are deliberate:
 3. Run `humour schemas` and commit the regenerated `schemas/`.
 4. Bump `CONTRACT_VERSION` in `concept.py`: minor for additions, major for renames or removals. Consumers
    pin a commit, so nothing changes under them until they upgrade.
+
+Changing what a model is told (a prompt or a tool schema in `src/humour_engine/analysis/prompt.py`) raises the engine version
+in `src/humour_engine/__init__.py` and `pyproject.toml`; `tests/unit/test_engine_version.py` holds that.
 
 Stylistic preferences never go through this process. If a change reads like "we prefer…" or "our brand
 avoids…", it belongs in the consuming engine.

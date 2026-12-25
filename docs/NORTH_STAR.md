@@ -3,7 +3,9 @@
 Status: set by Krish, 2026-11-24.
 Owner: Krish Raja
 
-Serves: the purpose's "make it legible to people while it still counts", through the fleet's public copy: one definition of humour that the content and growth engines call before a funny line goes out, so a joke lands the way Krish means it.
+Serves: the goal "The first name leaders say" in Krish's goals (ai-harness `state/goals.yaml`), and through it the purpose's "make it legible to people while it still counts", through the fleet's public copy: one definition of humour that the content and growth engines call before a funny line goes out, so a joke lands the way Krish means it.
+
+Job: make sure a joke in Krish's name lands the way he means, and test the taste engine's ear.
 
 Ambition: when an engine asks this repository why a line is funny, a person agrees with the answer more often than with a plain prompt's.
 

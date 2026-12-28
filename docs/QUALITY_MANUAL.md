@@ -143,6 +143,7 @@ This repository is public. A caller's unpublished line, or what a named person t
 | 22 December | A sound reading refused for how it cited a fact | `tests/unit/test_supplied_facts.py` and `tests/unit/test_saved_replies.py` |
 | 22 December | The packet hinted at which system spoke | `tests/unit/test_live_run.py` |
 | 23 December | "Needs explaining" on 38 lines out of 38 | `tests/unit/test_saved_replies.py`, for the next saved run. No check yet on what callers get |
+| 24 November and 23 December | A session note that gave a reason after "holds." was refused only once it was on main, and the checks on main then failed | `tests/unit/test_fleet_wiring.py` |
 | 24 December | Two rewrites of the tool schema under one version | `tests/unit/test_engine_version.py` |
 | 24 December | A reading refused because it named an emoji | No check yet |
 

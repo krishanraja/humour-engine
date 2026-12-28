@@ -348,7 +348,7 @@ Other commands: `humour compare`, `humour serve`, `humour mcp`, `humour schemas`
 | `evals/` | protocols, sealed split manifest, rubrics, reports, test ledger |
 | `docs/` | the documents listed below, and `docs/history/` for dated records |
 | `scripts/` | the check on the quality manual |
-| `NOW.md`, `now-notes/` | where the repository stands; closeout notes the fold writes into `NOW.md` on main |
+| `NOW.md`, `now-notes/` | where the repository stands; notes from each session, which a job writes into `NOW.md` once they are on main. A test on every pull request fails when that job could not file a waiting note |
 | `.github/` | CI (the manual check, ruff and pytest, offline), auto-merge, the closeout fold, the weekly branch sweep, the live run |
 
 | Document | Read it for |

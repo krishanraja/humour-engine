@@ -40,7 +40,7 @@ jobs:
             git fetch --quiet origin main && git reset --quiet --hard origin/main || exit 1
             status=0
             if ls now-notes/*.md >/dev/null 2>&1; then
-              echo "9d6d1ac460c0d45df9bbc7a10b6cd40badcee45d6fad9ee95d84139726cf8790  .claude/hooks/harness-closeout.mjs" | sha256sum --check --status || { echo "::error::.claude/hooks/harness-closeout.mjs is not the harness copy"; exit 1; }
+              echo "1d3277ca97177e3fd3d6412189d3dead4b3d7ab323aa892b75ed56489ea5ed30  .claude/hooks/harness-closeout.mjs" | sha256sum --check --status || { echo "::error::.claude/hooks/harness-closeout.mjs is not the harness copy"; exit 1; }
               node .claude/hooks/harness-closeout.mjs --fold || status=$?
               if [ -n "$(git status --porcelain -- NOW.md now-notes)" ]; then
                 git add -A -- NOW.md now-notes
